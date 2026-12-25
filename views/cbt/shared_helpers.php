@@ -283,11 +283,13 @@ if (!function_exists('cbtRenderKopLine')) {
     const flush = function () {
       if (buf) { tokens.push(esc(buf)); buf = ''; }
     };
+    let foundDelimited = false;
     while (i < src.length) {
       if (src[i] === '$' && src[i + 1] === '$') {
         const end = src.indexOf('$$', i + 2);
         if (end !== -1 && end > i + 2) {
           flush();
+          foundDelimited = true;
           tokens.push('<span class="block my-2 overflow-x-auto">' + renderLatex(src.slice(i + 2, end).trim(), true) + '</span>');
           i = end + 2;
           continue;
@@ -297,6 +299,7 @@ if (!function_exists('cbtRenderKopLine')) {
         const end = src.indexOf('\\]', i + 2);
         if (end !== -1 && end > i + 2) {
           flush();
+          foundDelimited = true;
           tokens.push('<span class="block my-2 overflow-x-auto">' + renderLatex(src.slice(i + 2, end).trim(), true) + '</span>');
           i = end + 2;
           continue;
@@ -306,6 +309,7 @@ if (!function_exists('cbtRenderKopLine')) {
         const end = src.indexOf('\\)', i + 2);
         if (end !== -1 && end > i + 2) {
           flush();
+          foundDelimited = true;
           tokens.push(renderLatex(src.slice(i + 2, end).trim(), false));
           i = end + 2;
           continue;
@@ -322,6 +326,7 @@ if (!function_exists('cbtRenderKopLine')) {
           const looksCurrency = /^\d+([.,]\d+)?\s+[a-zA-Z]/.test(inner);
           if (!looksCurrency) {
             flush();
+            foundDelimited = true;
             tokens.push(renderLatex(inner, false));
             i = j + 1;
             continue;
@@ -330,6 +335,9 @@ if (!function_exists('cbtRenderKopLine')) {
       }
       buf += src[i];
       i++;
+    }
+    if (!foundDelimited && /\\(?:frac|dfrac|tfrac|sqrt|sum|prod|int|lim|sin|cos|tan|log|ln|times|div|cdot|pm|mp|le|ge|leq|geq|neq|approx|infty|alpha|beta|gamma|delta|theta|pi|sigma|Delta|Omega|angle|perp|parallel|triangle|vec|hat|bar|overline|underline|begin|left|right|rightarrow|Rightarrow|Leftrightarrow|in|cup|cap|emptyset|text|circ)\b/.test(src)) {
+      return '<span class="inline-block align-middle">' + renderLatex(src.trim(), false) + '</span>';
     }
     flush();
     return tokens.join('');

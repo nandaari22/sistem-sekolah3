@@ -350,8 +350,8 @@ $emptyMsg = $activePaket === ''
                       <?= $r['isPg'] ? 'PG' : 'Esai' ?>
                     </span>
                   </td>
-                  <td class="px-4 py-3 max-w-md text-slate-900 font-medium">
-                    <div class="line-clamp-2"><?= e($r['tanya']) ?></div>
+                  <td class="px-4 py-3 min-w-[260px] max-w-xl text-slate-900 font-medium align-top">
+                    <div class="leading-relaxed whitespace-pre-wrap break-words overflow-x-auto"><?= cbtRenderMathSpan($r['tanya']) ?></div>
                   </td>
                   <td class="px-3 py-3 text-center whitespace-nowrap">
                     <?php if ($r['isPg']): ?>
@@ -456,6 +456,9 @@ $emptyMsg = $activePaket === ''
   const searchInput = document.getElementById('cbtAnalisaSearch');
   if (searchInput) {
     searchInput.addEventListener('input', applyAnalisaFilters);
+  }
+  if (C && typeof C.upgradePhpMathBlocks === 'function') {
+    C.upgradePhpMathBlocks(document);
   }
 })();
 </script>

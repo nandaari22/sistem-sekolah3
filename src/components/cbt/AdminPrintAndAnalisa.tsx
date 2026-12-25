@@ -2016,8 +2016,8 @@ export const AdminPrintAndAnalisa: React.FC<Props> = ({
                             {r.XJenisSoal === 1 ? 'PG' : 'Esai'}
                           </span>
                         </td>
-                        <td className="px-4 py-3 max-w-md text-slate-900 font-medium">
-                          <div className="line-clamp-2">
+                        <td className="px-4 py-3 min-w-[260px] max-w-xl text-slate-900 font-medium align-top">
+                          <div className="leading-relaxed whitespace-pre-wrap break-words overflow-x-auto">
                             <MathText text={r.XTanya} />
                           </div>
                         </td>

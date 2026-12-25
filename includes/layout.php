@@ -623,7 +623,7 @@ function renderLayoutStart(array $user, string $effectiveMenu, string $activeNav
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <link rel="stylesheet" href="assets/katex/katex.min.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';">
-  <script src="assets/katex/katex.min.js" onerror="if(!window.__katexFallbackTried){window.__katexFallbackTried=true;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){if(typeof window.cbt2RenderMathAll==='function')window.cbt2RenderMathAll();};document.head.appendChild(s);}"></script>
+  <script src="assets/katex/katex.min.js" onerror="if(!window.__katexFallbackTried){window.__katexFallbackTried=true;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';s.onload=function(){if(typeof window.cbt2RenderMathAll==='function')window.cbt2RenderMathAll();if(window.CBT_APP&&typeof window.CBT_APP.upgradePhpMathBlocks==='function')window.CBT_APP.upgradePhpMathBlocks(document);};document.head.appendChild(s);}"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     :root {
