@@ -1,0 +1,15 @@
+DirectoryIndex index.php login.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(config|data|database|includes|views|server|src/components)/ - [F,L]
+    RewriteRule ^assets/cbt_media/.*\.(php|phtml|php\d+|phar|htaccess)$ - [F,L,NC]
+    RewriteRule ^src/assets/(.+)$ assets/$1 [L,NC]
+    RewriteRule ^src/ - [F,L]
+</IfModule>
+
+<FilesMatch "\.(sql|md|lock|json|ts|tsx)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>

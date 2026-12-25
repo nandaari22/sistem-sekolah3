@@ -1,0 +1,4315 @@
+{
+  "setting": {
+    "id_setting": 1,
+    "kode_sekolah": "SMAGN",
+    "sekolah": "SMP NEGERI 4 TULUNGAGUNG",
+    "npsn": "20261530",
+    "nss": "301020504010",
+    "jenjang": 2,
+    "kepsek": "Drs. Hendra Wijaya, M.Pd.",
+    "nip": "197108141998021003",
+    "tanda_tangan": "",
+    "alamat": "JL. KH ABDUL FATAH IV/1 TLP. (0355)322519",
+    "desa": "Harapan Jaya",
+    "kecamatan": "Cibinong",
+    "kota": "Tulungagung",
+    "provinsi": "Jawa Barat",
+    "kode_pos": 16914,
+    "telp": "(021) 8765432",
+    "fax": "(021) 8765433",
+    "web": "https://cbt2.sch.id",
+    "email": "info@cbt2.sch.id",
+    "nama_aplikasi": "CBT2",
+    "logo_kanan": "/cbt2/img/cbt2_circle.png",
+    "logo_kiri": "/assets/images/school_logo_1796660079827.jpg",
+    "versi": "1.5.3",
+    "ip_server": "0.0.0.0",
+    "waktu": "Asia/Jakarta",
+    "server": "Localhost / Cloud",
+    "id_server": "SRV-GCBT-01",
+    "sekolah_id": "GCBT-153",
+    "db_versi": "1.5.3",
+    "satuan_pendidikan": "2",
+    "cbt_only": 0
+  },
+  "api_setting": {
+    "id": 1,
+    "auto_sync": 1,
+    "edit_profile_siswa": 1,
+    "edit_profile_guru": 1
+  },
+  "api_token": [],
+  "bulan": [
+    {
+      "id_bln": 1,
+      "nama_bln": "Januari"
+    },
+    {
+      "id_bln": 2,
+      "nama_bln": "Februari"
+    },
+    {
+      "id_bln": 3,
+      "nama_bln": "Maret"
+    },
+    {
+      "id_bln": 4,
+      "nama_bln": "April"
+    },
+    {
+      "id_bln": 5,
+      "nama_bln": "Mei"
+    },
+    {
+      "id_bln": 6,
+      "nama_bln": "Juni"
+    },
+    {
+      "id_bln": 7,
+      "nama_bln": "Juli"
+    },
+    {
+      "id_bln": 8,
+      "nama_bln": "Agustus"
+    },
+    {
+      "id_bln": 9,
+      "nama_bln": "September"
+    },
+    {
+      "id_bln": 10,
+      "nama_bln": "Oktober"
+    },
+    {
+      "id_bln": 11,
+      "nama_bln": "November"
+    },
+    {
+      "id_bln": 12,
+      "nama_bln": "Desember"
+    }
+  ],
+  "hari": [
+    {
+      "id_hri": 1,
+      "nama_hri": "Senin"
+    },
+    {
+      "id_hri": 2,
+      "nama_hri": "Selasa"
+    },
+    {
+      "id_hri": 3,
+      "nama_hri": "Rabu"
+    },
+    {
+      "id_hri": 4,
+      "nama_hri": "Kamis"
+    },
+    {
+      "id_hri": 5,
+      "nama_hri": "Jum'at"
+    },
+    {
+      "id_hri": 6,
+      "nama_hri": "Sabtu"
+    },
+    {
+      "id_hri": 7,
+      "nama_hri": "Minggu"
+    }
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "name": "admin",
+      "description": "Administrator"
+    },
+    {
+      "id": 2,
+      "name": "guru",
+      "description": "Pembuat Soal dan ujian"
+    },
+    {
+      "id": 3,
+      "name": "siswa",
+      "description": "Peserta Ujian"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "email": "admin@cbt2.sch.id",
+      "password_hash": "$2b$08$V17EuwvflTAgW9yEmSW0NesyJrHmRA.U3FeZqWnqvHTdVq70z2o0q",
+      "first_name": "Administrator",
+      "last_name": "Sistem",
+      "company": "CBT2 Nusantara",
+      "phone": "081200000001",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003623
+    },
+    {
+      "id": 2,
+      "username": "guru1",
+      "email": "budi.santoso@ruangkelas.sch.id",
+      "password_hash": "$2b$08$09YD1TxD9qYFS5bSNrQm3.KK8xFa4605fCruEcbDLO7b9Q586EgnC",
+      "first_name": "Budi",
+      "last_name": "Santoso, S.Pd.",
+      "company": "CBT2 Nusantara",
+      "phone": "0813-3302-5502",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 3,
+      "username": "guru2",
+      "email": "siti.aminah@cbt2.sch.id",
+      "password_hash": "$2b$08$09YD1TxD9qYFS5bSNrQm3.KK8xFa4605fCruEcbDLO7b9Q586EgnC",
+      "first_name": "Siti",
+      "last_name": "Aminah, M.Pd.",
+      "company": "CBT2 Nusantara",
+      "phone": "081211110002",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 4,
+      "username": "guru3",
+      "email": "hendra.wijaya@cbt2.sch.id",
+      "password_hash": "$2b$08$09YD1TxD9qYFS5bSNrQm3.KK8xFa4605fCruEcbDLO7b9Q586EgnC",
+      "first_name": "Hendra",
+      "last_name": "Wijaya, S.Kom.",
+      "company": "CBT2 Nusantara",
+      "phone": "081211110003",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 5,
+      "username": "guru4",
+      "email": "ratna.dewi@cbt2.sch.id",
+      "password_hash": "$2b$08$09YD1TxD9qYFS5bSNrQm3.KK8xFa4605fCruEcbDLO7b9Q586EgnC",
+      "first_name": "Ratna",
+      "last_name": "Dewi, S.Si.",
+      "company": "CBT2 Nusantara",
+      "phone": "081211110004",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 6,
+      "username": "siswa1",
+      "email": "ahmad.rizky@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Ahmad",
+      "last_name": "Rizky Pratama",
+      "company": "VII-A",
+      "phone": "085600000001",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 7,
+      "username": "siswa2",
+      "email": "nadia.putri@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Nadia",
+      "last_name": "Putri Maharani",
+      "company": "VII-A",
+      "phone": "085600000002",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 8,
+      "username": "siswa3",
+      "email": "fajar.nugroho@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Fajar",
+      "last_name": "Nugroho",
+      "company": "VII-A",
+      "phone": "085600000003",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 9,
+      "username": "siswa4",
+      "email": "aisyah.zahra@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Aisyah",
+      "last_name": "Zahra",
+      "company": "VII-B",
+      "phone": "085600000004",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 10,
+      "username": "siswa5",
+      "email": "dimas.pratama@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Dimas",
+      "last_name": "Pratama",
+      "company": "VII-B",
+      "phone": "085600000005",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 11,
+      "username": "siswa6",
+      "email": "laila.kusuma@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Laila",
+      "last_name": "Kusuma Sari",
+      "company": "VIII-A",
+      "phone": "085600000006",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 12,
+      "username": "siswa7",
+      "email": "bagas.saputra@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Bagas",
+      "last_name": "Saputra",
+      "company": "VIII-A",
+      "phone": "085600000007",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 13,
+      "username": "siswa8",
+      "email": "zahra.alifah@siswa.cbt2.sch.id",
+      "password_hash": "$2b$08$PQSu9H9ZV8ZVc2XSkk7XGudBzlQpdS4yLZT0gTD21sz54vdq0WfnS",
+      "first_name": "Zahra",
+      "last_name": "Alifah",
+      "company": "IX-A",
+      "phone": "085600000008",
+      "active": 1,
+      "created_on": 1798003612,
+      "last_login": 1798003612
+    },
+    {
+      "id": 14,
+      "username": "guru5",
+      "email": "ratna.dewi@ruangkelas.sch.id",
+      "password_hash": "",
+      "first_name": "Dra.",
+      "last_name": "Ratna Sari Dewi, M.Pd.",
+      "company": "synced-main",
+      "phone": "0812-2201-4401",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 15,
+      "username": "guru",
+      "email": "ahmad.fauzi@ruangkelas.sch.id",
+      "password_hash": "$2b$08$NwPHF9XN1BJv8KSxqKkOm.OFjpnP7P6dfMo./zLPAajYxy2bAZXcq",
+      "first_name": "Ahmad",
+      "last_name": "Fauzi, M.Si.",
+      "company": "synced-main",
+      "phone": "0856-4403-6603",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 16,
+      "username": "siswa20261001",
+      "email": "siswa20261001@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Aisyah",
+      "last_name": "Putri Maharani",
+      "company": "synced-main",
+      "phone": "0812-3456-7801",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 17,
+      "username": "siswa20261002",
+      "email": "siswa20261002@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Bagas",
+      "last_name": "Pratama Wijaya",
+      "company": "synced-main",
+      "phone": "0812-3456-7802",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 18,
+      "username": "siswa20261003",
+      "email": "siswa20261003@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Citra",
+      "last_name": "Lestari Handayani",
+      "company": "synced-main",
+      "phone": "0812-3456-7803",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 19,
+      "username": "siswa20261004",
+      "email": "siswa20261004@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Dimas",
+      "last_name": "Aditya Nugroho",
+      "company": "synced-main",
+      "phone": "0812-3456-7804",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 20,
+      "username": "siswa20261005",
+      "email": "siswa20261005@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Eka",
+      "last_name": "Rahmawati",
+      "company": "synced-main",
+      "phone": "0812-3456-7805",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 21,
+      "username": "siswa20261006",
+      "email": "siswa20261006@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Fajar",
+      "last_name": "Ramadhan",
+      "company": "synced-main",
+      "phone": "0812-3456-7806",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 22,
+      "username": "siswa20261007",
+      "email": "siswa20261007@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Gita",
+      "last_name": "Puspita Sari",
+      "company": "synced-main",
+      "phone": "0812-3456-7807",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 23,
+      "username": "siswa20261008",
+      "email": "siswa20261008@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Hendra",
+      "last_name": "Kusuma",
+      "company": "synced-main",
+      "phone": "0812-3456-7808",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 24,
+      "username": "siswa20261009",
+      "email": "siswa20261009@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Intan",
+      "last_name": "Permata",
+      "company": "synced-main",
+      "phone": "0813-4455-8801",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 25,
+      "username": "siswa20261010",
+      "email": "siswa20261010@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Joko",
+      "last_name": "Susilo",
+      "company": "synced-main",
+      "phone": "0813-4455-8802",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 26,
+      "username": "siswa20261011",
+      "email": "siswa20261011@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Kartika",
+      "last_name": "Ayuningtyas",
+      "company": "synced-main",
+      "phone": "0813-4455-8803",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 27,
+      "username": "siswa20261012",
+      "email": "siswa20261012@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Lutfi",
+      "last_name": "Hakim",
+      "company": "synced-main",
+      "phone": "0813-4455-8804",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 28,
+      "username": "siswa20261013",
+      "email": "siswa20261013@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Mutiara",
+      "last_name": "Azzahra",
+      "company": "synced-main",
+      "phone": "0813-4455-8805",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 29,
+      "username": "siswa20252001",
+      "email": "siswa20252001@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Nadia",
+      "last_name": "Safitri",
+      "company": "synced-main",
+      "phone": "0856-7788-9901",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 30,
+      "username": "siswa20252002",
+      "email": "siswa20252002@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Oki",
+      "last_name": "Setiawan",
+      "company": "synced-main",
+      "phone": "0856-7788-9902",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 31,
+      "username": "siswa20252003",
+      "email": "siswa20252003@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Putri",
+      "last_name": "Wulandari",
+      "company": "synced-main",
+      "phone": "0856-7788-9903",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 32,
+      "username": "siswa20252004",
+      "email": "siswa20252004@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Rizky",
+      "last_name": "Maulana",
+      "company": "synced-main",
+      "phone": "0856-7788-9904",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    },
+    {
+      "id": 33,
+      "username": "siswa20252005",
+      "email": "siswa20252005@sekolah.sch.id",
+      "password_hash": "",
+      "first_name": "Salsa",
+      "last_name": "Bila Khairunnisa",
+      "company": "synced-main",
+      "phone": "0856-7788-9905",
+      "active": 1,
+      "created_on": 1798020741,
+      "last_login": null
+    }
+  ],
+  "users_groups": [
+    {
+      "id": 1,
+      "user_id": 1,
+      "group_id": 1
+    },
+    {
+      "id": 2,
+      "user_id": 2,
+      "group_id": 2
+    },
+    {
+      "id": 3,
+      "user_id": 3,
+      "group_id": 2
+    },
+    {
+      "id": 4,
+      "user_id": 4,
+      "group_id": 2
+    },
+    {
+      "id": 5,
+      "user_id": 5,
+      "group_id": 2
+    },
+    {
+      "id": 6,
+      "user_id": 6,
+      "group_id": 3
+    },
+    {
+      "id": 7,
+      "user_id": 7,
+      "group_id": 3
+    },
+    {
+      "id": 8,
+      "user_id": 8,
+      "group_id": 3
+    },
+    {
+      "id": 9,
+      "user_id": 9,
+      "group_id": 3
+    },
+    {
+      "id": 10,
+      "user_id": 10,
+      "group_id": 3
+    },
+    {
+      "id": 11,
+      "user_id": 11,
+      "group_id": 3
+    },
+    {
+      "id": 12,
+      "user_id": 12,
+      "group_id": 3
+    },
+    {
+      "id": 13,
+      "user_id": 13,
+      "group_id": 3
+    },
+    {
+      "id": 14,
+      "user_id": 14,
+      "group_id": 2
+    },
+    {
+      "id": 15,
+      "user_id": 15,
+      "group_id": 2
+    },
+    {
+      "id": 16,
+      "user_id": 16,
+      "group_id": 3
+    },
+    {
+      "id": 17,
+      "user_id": 17,
+      "group_id": 3
+    },
+    {
+      "id": 18,
+      "user_id": 18,
+      "group_id": 3
+    },
+    {
+      "id": 19,
+      "user_id": 19,
+      "group_id": 3
+    },
+    {
+      "id": 20,
+      "user_id": 20,
+      "group_id": 3
+    },
+    {
+      "id": 21,
+      "user_id": 21,
+      "group_id": 3
+    },
+    {
+      "id": 22,
+      "user_id": 22,
+      "group_id": 3
+    },
+    {
+      "id": 23,
+      "user_id": 23,
+      "group_id": 3
+    },
+    {
+      "id": 24,
+      "user_id": 24,
+      "group_id": 3
+    },
+    {
+      "id": 25,
+      "user_id": 25,
+      "group_id": 3
+    },
+    {
+      "id": 26,
+      "user_id": 26,
+      "group_id": 3
+    },
+    {
+      "id": 27,
+      "user_id": 27,
+      "group_id": 3
+    },
+    {
+      "id": 28,
+      "user_id": 28,
+      "group_id": 3
+    },
+    {
+      "id": 29,
+      "user_id": 29,
+      "group_id": 3
+    },
+    {
+      "id": 30,
+      "user_id": 30,
+      "group_id": 3
+    },
+    {
+      "id": 31,
+      "user_id": 31,
+      "group_id": 3
+    },
+    {
+      "id": 32,
+      "user_id": 32,
+      "group_id": 3
+    },
+    {
+      "id": 33,
+      "user_id": 33,
+      "group_id": 3
+    }
+  ],
+  "users_profile": [
+    {
+      "id_user": 1,
+      "nama_lengkap": "Administrator Sistem",
+      "jabatan": "Administrator",
+      "level_access": 1,
+      "foto": "/cbt2/profiles/user.jpg"
+    },
+    {
+      "id_user": 2,
+      "nama_lengkap": "Budi Santoso, S.Pd.",
+      "jabatan": "Wali Kelas",
+      "level_access": 2,
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_user": 3,
+      "nama_lengkap": "Siti Aminah, M.Pd.",
+      "jabatan": "Wali Kelas VII-B / Guru B. Indonesia",
+      "level_access": 2,
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_user": 4,
+      "nama_lengkap": "Hendra Wijaya, S.Kom.",
+      "jabatan": "Guru Informatika & Proktor CBT",
+      "level_access": 2,
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_user": 5,
+      "nama_lengkap": "Ratna Dewi, S.Si.",
+      "jabatan": "Wali Kelas VIII-A / Guru IPA",
+      "level_access": 2,
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_user": 14,
+      "nama_lengkap": "Dra. Ratna Sari Dewi, M.Pd.",
+      "jabatan": "Wali Kelas",
+      "level_access": 2,
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_user": 15,
+      "nama_lengkap": "Ahmad Fauzi, M.Si.",
+      "jabatan": "Wali Kelas",
+      "level_access": 2,
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_user": 16,
+      "nama_lengkap": "Aisyah Putri Maharani",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 17,
+      "nama_lengkap": "Bagas Pratama Wijaya",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 18,
+      "nama_lengkap": "Citra Lestari Handayani",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 19,
+      "nama_lengkap": "Dimas Aditya Nugroho",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 20,
+      "nama_lengkap": "Eka Rahmawati",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 21,
+      "nama_lengkap": "Fajar Ramadhan",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 22,
+      "nama_lengkap": "Gita Puspita Sari",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 23,
+      "nama_lengkap": "Hendra Kusuma",
+      "jabatan": "Siswa X-A Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 24,
+      "nama_lengkap": "Intan Permata",
+      "jabatan": "Siswa X-B Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 25,
+      "nama_lengkap": "Joko Susilo",
+      "jabatan": "Siswa X-B Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 26,
+      "nama_lengkap": "Kartika Ayuningtyas",
+      "jabatan": "Siswa X-B Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 27,
+      "nama_lengkap": "Lutfi Hakim",
+      "jabatan": "Siswa X-B Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 28,
+      "nama_lengkap": "Mutiara Azzahra",
+      "jabatan": "Siswa X-B Merdeka",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 29,
+      "nama_lengkap": "Nadia Safitri",
+      "jabatan": "Siswa XI-IPA 1",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 30,
+      "nama_lengkap": "Oki Setiawan",
+      "jabatan": "Siswa XI-IPA 1",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 31,
+      "nama_lengkap": "Putri Wulandari",
+      "jabatan": "Siswa XI-IPA 1",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    },
+    {
+      "id_user": 32,
+      "nama_lengkap": "Rizky Maulana",
+      "jabatan": "Siswa XI-IPA 1",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-l.png"
+    },
+    {
+      "id_user": 33,
+      "nama_lengkap": "Salsa Bila Khairunnisa",
+      "jabatan": "Siswa XI-IPA 1",
+      "level_access": 3,
+      "foto": "/cbt2/img/siswa-p.png"
+    }
+  ],
+  "level_guru": [
+    {
+      "id_level": 1,
+      "level": "Kepala Sekolah"
+    },
+    {
+      "id_level": 2,
+      "level": "Wakil Kepala Sekolah"
+    },
+    {
+      "id_level": 3,
+      "level": "Bimbingan Konseling"
+    },
+    {
+      "id_level": 4,
+      "level": "Walikelas"
+    },
+    {
+      "id_level": 5,
+      "level": "Guru"
+    }
+  ],
+  "level_kelas": [
+    {
+      "id_level": 1,
+      "level": "10"
+    },
+    {
+      "id_level": 2,
+      "level": "11"
+    }
+  ],
+  "master_tp": [
+    {
+      "id_tp": 1,
+      "tahun": "2020/2021",
+      "active": 0
+    },
+    {
+      "id_tp": 2,
+      "tahun": "2021/2022",
+      "active": 0
+    },
+    {
+      "id_tp": 3,
+      "tahun": "2022/2023",
+      "active": 0
+    },
+    {
+      "id_tp": 4,
+      "tahun": "2023/2024",
+      "active": 0
+    },
+    {
+      "id_tp": 5,
+      "tahun": "2026/2027",
+      "active": 1
+    }
+  ],
+  "master_smt": [
+    {
+      "id_smt": 1,
+      "smt": "Ganjil",
+      "nama_smt": "I (satu)",
+      "active": 1
+    },
+    {
+      "id_smt": 2,
+      "smt": "Genap",
+      "nama_smt": "II (dua)",
+      "active": 0
+    }
+  ],
+  "master_jurusan": [
+    {
+      "id_jurusan": 0,
+      "nama_jurusan": "NON JURUSAN",
+      "kode_jurusan": "NON",
+      "mapel_peminatan": null,
+      "status": 1,
+      "deletable": 0
+    },
+    {
+      "id_jurusan": 1,
+      "nama_jurusan": "IPA",
+      "kode_jurusan": "IPA",
+      "mapel_peminatan": null,
+      "status": 1,
+      "deletable": 0
+    },
+    {
+      "id_jurusan": 2,
+      "nama_jurusan": "IPS",
+      "kode_jurusan": "IPS",
+      "mapel_peminatan": null,
+      "status": 1,
+      "deletable": 0
+    },
+    {
+      "id_jurusan": 3,
+      "nama_jurusan": "BAHASA",
+      "kode_jurusan": "BAHASA",
+      "mapel_peminatan": null,
+      "status": 1,
+      "deletable": 0
+    },
+    {
+      "id_jurusan": 4,
+      "nama_jurusan": "KEAGAMAAN",
+      "kode_jurusan": "AGAMA",
+      "mapel_peminatan": null,
+      "status": 0,
+      "deletable": 1
+    }
+  ],
+  "master_kelompok_mapel": [
+    {
+      "id_kel_mapel": 1,
+      "kode_kel_mapel": "A",
+      "nama_kel_mapel": "Kelompok A (Wajib)",
+      "kategori": "WAJIB",
+      "id_parent": 0
+    },
+    {
+      "id_kel_mapel": 2,
+      "kode_kel_mapel": "B",
+      "nama_kel_mapel": "Kelompok B",
+      "kategori": "WAJIB",
+      "id_parent": 0
+    },
+    {
+      "id_kel_mapel": 3,
+      "kode_kel_mapel": "C",
+      "nama_kel_mapel": "Kelompok C",
+      "kategori": "PEMINATAN",
+      "id_parent": 0
+    },
+    {
+      "id_kel_mapel": 4,
+      "kode_kel_mapel": "MULOK",
+      "nama_kel_mapel": "Muatan Lokal",
+      "kategori": "MULOK",
+      "id_parent": 0
+    },
+    {
+      "id_kel_mapel": 5,
+      "kode_kel_mapel": "C1",
+      "nama_kel_mapel": "Kelompok C1",
+      "kategori": "PEMINATAN",
+      "id_parent": 3
+    },
+    {
+      "id_kel_mapel": 6,
+      "kode_kel_mapel": "PAI",
+      "nama_kel_mapel": "PAI",
+      "kategori": "PAI (Kemenag)",
+      "id_parent": 0
+    }
+  ],
+  "master_mapel": [
+    {
+      "id_mapel": 8,
+      "nama_mapel": "Matematika",
+      "kode": "MAT-01",
+      "kelompok": "A",
+      "bobot_p": 0,
+      "bobot_k": 0,
+      "jenjang": 1,
+      "urutan": 1,
+      "status": 1,
+      "deletable": 1,
+      "urutan_tampil": 1
+    },
+    {
+      "id_mapel": 6,
+      "nama_mapel": "Bahasa Indonesia",
+      "kode": "BIN-02",
+      "kelompok": "A",
+      "bobot_p": 0,
+      "bobot_k": 0,
+      "jenjang": 1,
+      "urutan": 2,
+      "status": 1,
+      "deletable": 1,
+      "urutan_tampil": 2
+    },
+    {
+      "id_mapel": 43,
+      "nama_mapel": "IPA Terpadu",
+      "kode": "IPA-03",
+      "kelompok": "B",
+      "bobot_p": 60,
+      "bobot_k": 40,
+      "jenjang": 0,
+      "urutan": 3,
+      "status": 1,
+      "deletable": 1,
+      "urutan_tampil": 3
+    },
+    {
+      "id_mapel": 7,
+      "nama_mapel": "Bahasa Inggris",
+      "kode": "BIG-04",
+      "kelompok": "A",
+      "bobot_p": 0,
+      "bobot_k": 0,
+      "jenjang": 1,
+      "urutan": 4,
+      "status": 1,
+      "deletable": 1,
+      "urutan_tampil": 4
+    },
+    {
+      "id_mapel": 32,
+      "nama_mapel": "Informatika",
+      "kode": "INF-05",
+      "kelompok": "C",
+      "bobot_p": 0,
+      "bobot_k": 0,
+      "jenjang": 3,
+      "urutan": 5,
+      "status": 1,
+      "deletable": 1,
+      "urutan_tampil": 5
+    }
+  ],
+  "master_ekstra": [
+    {
+      "id_ekstra": 1,
+      "nama_ekstra": "Pramuka",
+      "kode_ekstra": "PRAM"
+    },
+    {
+      "id_ekstra": 2,
+      "nama_ekstra": "Baca Tulis Al Quran",
+      "kode_ekstra": "BTQ"
+    },
+    {
+      "id_ekstra": 3,
+      "nama_ekstra": "Tahfidz",
+      "kode_ekstra": "TFZ"
+    }
+  ],
+  "master_guru": [
+    {
+      "id_guru": 5,
+      "id_user": 14,
+      "nip": "198204152008012011",
+      "nama_guru": "Dra. Ratna Sari Dewi, M.Pd.",
+      "email": "ratna.dewi@ruangkelas.sch.id",
+      "kode_guru": "G05",
+      "username": "guru5",
+      "password": "",
+      "no_ktp": "",
+      "tempat_lahir": "",
+      "tgl_lahir": "",
+      "jenis_kelamin": "L",
+      "agama": "",
+      "no_hp": "0812-2201-4401",
+      "alamat_jalan": "",
+      "rt_rw": "",
+      "dusun": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": null,
+      "kewarganegaraan": "WNI",
+      "nuptk": "",
+      "jenis_ptk": "Guru Mapel",
+      "tgs_tambahan": "Wali Kelas",
+      "status_pegawai": "GTY",
+      "status_aktif": "Aktif",
+      "status_nikah": "",
+      "tmt": "",
+      "keahlian_isyarat": "",
+      "npwp": "",
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_guru": 1,
+      "id_user": 2,
+      "nip": "198609212010011008",
+      "nama_guru": "Budi Santoso, S.Pd.",
+      "email": "budi.santoso@ruangkelas.sch.id",
+      "kode_guru": "GR01",
+      "username": "guru1",
+      "password": "",
+      "no_ktp": "3201011204850001",
+      "tempat_lahir": "Bogor",
+      "tgl_lahir": "1985-04-12",
+      "jenis_kelamin": "L",
+      "agama": "Islam",
+      "no_hp": "0813-3302-5502",
+      "alamat_jalan": "Jl. Melati No. 12",
+      "rt_rw": "002/004",
+      "dusun": "Harapan",
+      "kelurahan": "Harapan Jaya",
+      "kecamatan": "Cibinong",
+      "kabupaten": "Bogor",
+      "provinsi": "Jawa Barat",
+      "kode_pos": 16914,
+      "kewarganegaraan": "WNI",
+      "nuptk": "1744763664110042",
+      "jenis_ptk": "Guru Mapel",
+      "tgs_tambahan": "Wali Kelas",
+      "status_pegawai": "PNS",
+      "status_aktif": "Aktif",
+      "status_nikah": "Menikah",
+      "tmt": "2010-01-01",
+      "keahlian_isyarat": "Tidak",
+      "npwp": "451239876403000",
+      "foto": "/cbt2/img/guru.png"
+    },
+    {
+      "id_guru": 6,
+      "id_user": 15,
+      "nip": "198401102009021004",
+      "nama_guru": "Ahmad Fauzi, M.Si.",
+      "email": "ahmad.fauzi@ruangkelas.sch.id",
+      "kode_guru": "G06",
+      "username": "guru",
+      "password": "",
+      "no_ktp": "",
+      "tempat_lahir": "",
+      "tgl_lahir": "",
+      "jenis_kelamin": "L",
+      "agama": "",
+      "no_hp": "0856-4403-6603",
+      "alamat_jalan": "",
+      "rt_rw": "",
+      "dusun": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": null,
+      "kewarganegaraan": "WNI",
+      "nuptk": "",
+      "jenis_ptk": "Guru Mapel",
+      "tgs_tambahan": "Wali Kelas",
+      "status_pegawai": "GTY",
+      "status_aktif": "Aktif",
+      "status_nikah": "",
+      "tmt": "",
+      "keahlian_isyarat": "",
+      "npwp": "",
+      "foto": "/cbt2/img/guru.png"
+    }
+  ],
+  "jabatan_guru": [
+    {
+      "id_jabatan_guru": "5-3-1",
+      "id_guru": 5,
+      "id_jabatan": 4,
+      "id_kelas": 5,
+      "mapel_kelas": [
+        {
+          "id_mapel": 8,
+          "nama_mapel": "Matematika",
+          "kelas_id": [
+            5
+          ]
+        }
+      ],
+      "ekstra_kelas": [],
+      "id_tp": 3,
+      "id_smt": 1
+    },
+    {
+      "id_jabatan_guru": "1-3-1",
+      "id_guru": 1,
+      "id_jabatan": 4,
+      "id_kelas": 6,
+      "mapel_kelas": [
+        {
+          "id_mapel": 6,
+          "nama_mapel": "Bahasa Indonesia",
+          "kelas_id": [
+            6
+          ]
+        }
+      ],
+      "ekstra_kelas": [],
+      "id_tp": 3,
+      "id_smt": 1
+    },
+    {
+      "id_jabatan_guru": "6-3-1",
+      "id_guru": 6,
+      "id_jabatan": 4,
+      "id_kelas": 7,
+      "mapel_kelas": [
+        {
+          "id_mapel": 43,
+          "nama_mapel": "IPA Terpadu",
+          "kelas_id": [
+            7
+          ]
+        }
+      ],
+      "ekstra_kelas": [],
+      "id_tp": 3,
+      "id_smt": 1
+    },
+    {
+      "id_jabatan_guru": "5-5-1",
+      "id_guru": 5,
+      "id_jabatan": 4,
+      "id_kelas": 5,
+      "mapel_kelas": [
+        {
+          "id_mapel": 8,
+          "nama_mapel": "Matematika",
+          "kelas_id": [
+            5
+          ]
+        }
+      ],
+      "ekstra_kelas": [],
+      "id_tp": 5,
+      "id_smt": 1
+    },
+    {
+      "id_jabatan_guru": "1-5-1",
+      "id_guru": 1,
+      "id_jabatan": 4,
+      "id_kelas": 6,
+      "mapel_kelas": [
+        {
+          "id_mapel": 6,
+          "nama_mapel": "Bahasa Indonesia",
+          "kelas_id": [
+            6
+          ]
+        }
+      ],
+      "ekstra_kelas": [],
+      "id_tp": 5,
+      "id_smt": 1
+    },
+    {
+      "id_jabatan_guru": "6-5-1",
+      "id_guru": 6,
+      "id_jabatan": 4,
+      "id_kelas": 7,
+      "mapel_kelas": [
+        {
+          "id_mapel": 43,
+          "nama_mapel": "IPA Terpadu",
+          "kelas_id": [
+            7
+          ]
+        }
+      ],
+      "ekstra_kelas": [],
+      "id_tp": 5,
+      "id_smt": 1
+    }
+  ],
+  "master_kelas": [
+    {
+      "id_kelas": 5,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nama_kelas": "X-A Merdeka",
+      "kode_kelas": "X-A-MERDEKA",
+      "jurusan_id": 0,
+      "level_id": 10,
+      "guru_id": 5,
+      "siswa_id": 9,
+      "jumlah_siswa": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "set_siswa": "1"
+    },
+    {
+      "id_kelas": 6,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nama_kelas": "X-B Merdeka",
+      "kode_kelas": "X-B-MERDEKA",
+      "jurusan_id": 0,
+      "level_id": 10,
+      "guru_id": 1,
+      "siswa_id": 17,
+      "jumlah_siswa": [
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "set_siswa": "1"
+    },
+    {
+      "id_kelas": 7,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nama_kelas": "XI-IPA 1",
+      "kode_kelas": "XI-IPA-1",
+      "jurusan_id": 0,
+      "level_id": 11,
+      "guru_id": 6,
+      "siswa_id": 22,
+      "jumlah_siswa": [
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "set_siswa": "1"
+    }
+  ],
+  "master_siswa": [
+    {
+      "id_siswa": 9,
+      "nisn": "",
+      "nis": "20261001",
+      "nama": "Aisyah Putri Maharani",
+      "jenis_kelamin": "P",
+      "username": "siswa20261001",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7801",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-01",
+      "active": 1
+    },
+    {
+      "id_siswa": 10,
+      "nisn": "",
+      "nis": "20261002",
+      "nama": "Bagas Pratama Wijaya",
+      "jenis_kelamin": "L",
+      "username": "siswa20261002",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7802",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-02",
+      "active": 1
+    },
+    {
+      "id_siswa": 11,
+      "nisn": "",
+      "nis": "20261003",
+      "nama": "Citra Lestari Handayani",
+      "jenis_kelamin": "P",
+      "username": "siswa20261003",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7803",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-03",
+      "active": 1
+    },
+    {
+      "id_siswa": 12,
+      "nisn": "",
+      "nis": "20261004",
+      "nama": "Dimas Aditya Nugroho",
+      "jenis_kelamin": "L",
+      "username": "siswa20261004",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7804",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-04",
+      "active": 1
+    },
+    {
+      "id_siswa": 13,
+      "nisn": "",
+      "nis": "20261005",
+      "nama": "Eka Rahmawati",
+      "jenis_kelamin": "P",
+      "username": "siswa20261005",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7805",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-05",
+      "active": 1
+    },
+    {
+      "id_siswa": 14,
+      "nisn": "",
+      "nis": "20261006",
+      "nama": "Fajar Ramadhan",
+      "jenis_kelamin": "L",
+      "username": "siswa20261006",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7806",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-06",
+      "active": 1
+    },
+    {
+      "id_siswa": 15,
+      "nisn": "",
+      "nis": "20261007",
+      "nama": "Gita Puspita Sari",
+      "jenis_kelamin": "P",
+      "username": "siswa20261007",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7807",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-07",
+      "active": 1
+    },
+    {
+      "id_siswa": 16,
+      "nisn": "",
+      "nis": "20261008",
+      "nama": "Hendra Kusuma",
+      "jenis_kelamin": "L",
+      "username": "siswa20261008",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0812-3456-7808",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-08",
+      "active": 1
+    },
+    {
+      "id_siswa": 17,
+      "nisn": "",
+      "nis": "20261009",
+      "nama": "Intan Permata",
+      "jenis_kelamin": "P",
+      "username": "siswa20261009",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0813-4455-8801",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-09",
+      "active": 1
+    },
+    {
+      "id_siswa": 18,
+      "nisn": "",
+      "nis": "20261010",
+      "nama": "Joko Susilo",
+      "jenis_kelamin": "L",
+      "username": "siswa20261010",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0813-4455-8802",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-10",
+      "active": 1
+    },
+    {
+      "id_siswa": 19,
+      "nisn": "",
+      "nis": "20261011",
+      "nama": "Kartika Ayuningtyas",
+      "jenis_kelamin": "P",
+      "username": "siswa20261011",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0813-4455-8803",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-11",
+      "active": 1
+    },
+    {
+      "id_siswa": 20,
+      "nisn": "",
+      "nis": "20261012",
+      "nama": "Lutfi Hakim",
+      "jenis_kelamin": "L",
+      "username": "siswa20261012",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0813-4455-8804",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-12",
+      "active": 1
+    },
+    {
+      "id_siswa": 21,
+      "nisn": "",
+      "nis": "20261013",
+      "nama": "Mutiara Azzahra",
+      "jenis_kelamin": "P",
+      "username": "siswa20261013",
+      "password": "",
+      "kelas_awal": 10,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0813-4455-8805",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-13",
+      "active": 1
+    },
+    {
+      "id_siswa": 22,
+      "nisn": "",
+      "nis": "20252001",
+      "nama": "Nadia Safitri",
+      "jenis_kelamin": "P",
+      "username": "siswa20252001",
+      "password": "",
+      "kelas_awal": 11,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0856-7788-9901",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-14",
+      "active": 1
+    },
+    {
+      "id_siswa": 23,
+      "nisn": "",
+      "nis": "20252002",
+      "nama": "Oki Setiawan",
+      "jenis_kelamin": "L",
+      "username": "siswa20252002",
+      "password": "",
+      "kelas_awal": 11,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0856-7788-9902",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-15",
+      "active": 1
+    },
+    {
+      "id_siswa": 24,
+      "nisn": "",
+      "nis": "20252003",
+      "nama": "Putri Wulandari",
+      "jenis_kelamin": "P",
+      "username": "siswa20252003",
+      "password": "",
+      "kelas_awal": 11,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0856-7788-9903",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-16",
+      "active": 1
+    },
+    {
+      "id_siswa": 25,
+      "nisn": "",
+      "nis": "20252004",
+      "nama": "Rizky Maulana",
+      "jenis_kelamin": "L",
+      "username": "siswa20252004",
+      "password": "",
+      "kelas_awal": 11,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0856-7788-9904",
+      "email": "",
+      "foto": "/cbt2/img/siswa-l.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-17",
+      "active": 1
+    },
+    {
+      "id_siswa": 26,
+      "nisn": "",
+      "nis": "20252005",
+      "nama": "Salsa Bila Khairunnisa",
+      "jenis_kelamin": "P",
+      "username": "siswa20252005",
+      "password": "",
+      "kelas_awal": 11,
+      "tahun_masuk": "2026",
+      "sekolah_asal": "",
+      "tempat_lahir": "",
+      "tanggal_lahir": "",
+      "agama": "",
+      "hp": "0856-7788-9905",
+      "email": "",
+      "foto": "/cbt2/img/siswa-p.png",
+      "anak_ke": null,
+      "status_keluarga": "1",
+      "alamat": "",
+      "rt": "",
+      "rw": "",
+      "kelurahan": "",
+      "kecamatan": "",
+      "kabupaten": "",
+      "provinsi": "",
+      "kode_pos": 0,
+      "nama_ayah": "",
+      "tgl_lahir_ayah": "",
+      "pendidikan_ayah": "",
+      "pekerjaan_ayah": "",
+      "nohp_ayah": "",
+      "alamat_ayah": "",
+      "nama_ibu": "",
+      "tgl_lahir_ibu": "",
+      "pendidikan_ibu": "",
+      "pekerjaan_ibu": "",
+      "nohp_ibu": "",
+      "alamat_ibu": "",
+      "nama_wali": "",
+      "tgl_lahir_wali": "",
+      "pendidikan_wali": "",
+      "pekerjaan_wali": "",
+      "nohp_wali": "",
+      "alamat_wali": "",
+      "nik": "",
+      "warga_negara": "WNI",
+      "uid": "uid-main-stu-18",
+      "active": 1
+    }
+  ],
+  "kelas_siswa": [
+    {
+      "id_kelas_siswa": 243,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 9,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 244,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 10,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 245,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 11,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 246,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 12,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 247,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 13,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 248,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 14,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 249,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 15,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 250,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 16,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 251,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 17,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 252,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 18,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 253,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 19,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 254,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 20,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 255,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 21,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 256,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 22,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 257,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 23,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 258,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 24,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 259,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 25,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 260,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 26,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 693,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 9,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 694,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 10,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 695,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 11,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 696,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 12,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 697,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 13,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 698,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 14,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 699,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 15,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 700,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 16,
+      "id_kelas": 5
+    },
+    {
+      "id_kelas_siswa": 701,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 17,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 702,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 18,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 703,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 19,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 704,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 20,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 705,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 21,
+      "id_kelas": 6
+    },
+    {
+      "id_kelas_siswa": 706,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 22,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 707,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 23,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 708,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 24,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 709,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 25,
+      "id_kelas": 7
+    },
+    {
+      "id_kelas_siswa": 710,
+      "id_tp": 5,
+      "id_smt": 1,
+      "id_siswa": 26,
+      "id_kelas": 7
+    }
+  ],
+  "kelas_struktur": [
+    {
+      "id_kelas": 1,
+      "ketua": 1,
+      "wakil_ketua": 2,
+      "sekretaris_1": 3,
+      "sekretaris_2": null,
+      "bendahara_1": 2,
+      "bendahara_2": null,
+      "sie_ekstrakurikuler": 3,
+      "sie_upacara": 1,
+      "sie_olahraga": 3,
+      "sie_keagamaan": 1,
+      "sie_keamanan": 3,
+      "sie_ketertiban": 2,
+      "sie_kebersihan": 2,
+      "sie_keindahan": 2,
+      "sie_kesehatan": 1,
+      "sie_kekeluargaan": 3,
+      "sie_humas": 1
+    }
+  ],
+  "kelas_ekstra": [
+    {
+      "id_kelas_ekstra": "1-3-1",
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "ekstra": [
+        1,
+        2
+      ]
+    },
+    {
+      "id_kelas_ekstra": "2-3-1",
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 2,
+      "ekstra": [
+        1,
+        3
+      ]
+    }
+  ],
+  "kelas_jadwal_kbm": [
+    {
+      "id_kbm": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "kbm_jam_pel": 40,
+      "kbm_jam_mulai": "07:00",
+      "kbm_jml_mapel_hari": 7,
+      "istirahat": [
+        {
+          "ist": 4,
+          "dur": 20
+        }
+      ]
+    },
+    {
+      "id_kbm": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 2,
+      "kbm_jam_pel": 40,
+      "kbm_jam_mulai": "07:00",
+      "kbm_jml_mapel_hari": 7,
+      "istirahat": [
+        {
+          "ist": 4,
+          "dur": 20
+        }
+      ]
+    },
+    {
+      "id_kbm": 3,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 3,
+      "kbm_jam_pel": 40,
+      "kbm_jam_mulai": "07:00",
+      "kbm_jml_mapel_hari": 7,
+      "istirahat": [
+        {
+          "ist": 4,
+          "dur": 20
+        }
+      ]
+    },
+    {
+      "id_kbm": 4,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 4,
+      "kbm_jam_pel": 40,
+      "kbm_jam_mulai": "07:00",
+      "kbm_jml_mapel_hari": 7,
+      "istirahat": [
+        {
+          "ist": 4,
+          "dur": 20
+        }
+      ]
+    }
+  ],
+  "kelas_jadwal_mapel": [
+    {
+      "id_jadwal": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 1,
+      "jam_ke": 1,
+      "id_mapel": 8
+    },
+    {
+      "id_jadwal": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 1,
+      "jam_ke": 2,
+      "id_mapel": 8
+    },
+    {
+      "id_jadwal": 3,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 1,
+      "jam_ke": 3,
+      "id_mapel": 6
+    },
+    {
+      "id_jadwal": 4,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 1,
+      "jam_ke": 5,
+      "id_mapel": 9
+    },
+    {
+      "id_jadwal": 5,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 1,
+      "jam_ke": 6,
+      "id_mapel": 7
+    },
+    {
+      "id_jadwal": 6,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 2,
+      "jam_ke": 1,
+      "id_mapel": 9
+    },
+    {
+      "id_jadwal": 7,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 2,
+      "jam_ke": 2,
+      "id_mapel": 9
+    },
+    {
+      "id_jadwal": 8,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 2,
+      "jam_ke": 3,
+      "id_mapel": 32
+    },
+    {
+      "id_jadwal": 9,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 3,
+      "jam_ke": 1,
+      "id_mapel": 6
+    },
+    {
+      "id_jadwal": 10,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 3,
+      "jam_ke": 2,
+      "id_mapel": 8
+    },
+    {
+      "id_jadwal": 11,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 4,
+      "jam_ke": 1,
+      "id_mapel": 7
+    },
+    {
+      "id_jadwal": 12,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 4,
+      "jam_ke": 2,
+      "id_mapel": 11
+    },
+    {
+      "id_jadwal": 13,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 5,
+      "jam_ke": 1,
+      "id_mapel": 41
+    },
+    {
+      "id_jadwal": 14,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_hari": 5,
+      "jam_ke": 2,
+      "id_mapel": 10
+    }
+  ],
+  "kelas_materi": [
+    {
+      "id_materi": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "kode_materi": "MAT-MTK-01",
+      "id_guru": 1,
+      "materi_kelas": [
+        1,
+        2
+      ],
+      "id_mapel": 8,
+      "kode_mapel": "MTK",
+      "judul_materi": "Bilangan Bulat & Operasi Aljabar Dasar",
+      "isi_materi": "<p>Pelajari sifat komutatif, asosiatif, dan distributif pada operasi bilangan bulat serta penerapan garis bilangan dalam soal cerita sehari-hari.</p><ul><li>Penjumlahan dan pengurangan bilangan bertanda</li><li>Perkalian dan pembagian bilangan bulat</li><li>Urutan operasi hitung campuran</li></ul>",
+      "file": [],
+      "link_file": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "tgl_mulai": "2026-12-20 07:30:00",
+      "created_on": "2026-12-19 10:00:00",
+      "updated_on": "2026-12-19 10:00:00",
+      "status": 1,
+      "youtube": "",
+      "jenis": 1
+    },
+    {
+      "id_materi": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "kode_materi": "TUG-MTK-01",
+      "id_guru": 1,
+      "materi_kelas": [
+        1,
+        2
+      ],
+      "id_mapel": 8,
+      "kode_mapel": "MTK",
+      "judul_materi": "Latihan Soal Operasi Hitung Campuran",
+      "isi_materi": "<p>Kerjakan 5 soal cerita operasi bilangan bulat di buku catatan atau ketik langsung langkah penyelesaiannya pada kolom jawaban di bawah ini.</p>",
+      "file": [],
+      "link_file": "",
+      "tgl_mulai": "2026-12-21 08:00:00",
+      "created_on": "2026-12-20 09:00:00",
+      "updated_on": "2026-12-20 09:00:00",
+      "status": 1,
+      "youtube": "",
+      "jenis": 2
+    },
+    {
+      "id_materi": 3,
+      "id_tp": 3,
+      "id_smt": 1,
+      "kode_materi": "MAT-IPA-01",
+      "id_guru": 4,
+      "materi_kelas": [
+        1,
+        3
+      ],
+      "id_mapel": 43,
+      "kode_mapel": "IPA",
+      "judul_materi": "Klasifikasi Makhluk Hidup & Ekosistem",
+      "isi_materi": "<p>Memahami ciri-ciri makhluk hidup, sistem klasifikasi 5 kingdom (Monera, Protista, Fungi, Plantae, Animalia), dan interaksi komponen biotik-abiotik.</p>",
+      "file": [],
+      "link_file": "",
+      "tgl_mulai": "2026-12-22 07:30:00",
+      "created_on": "2026-12-21 11:00:00",
+      "updated_on": "2026-12-21 11:00:00",
+      "status": 1,
+      "youtube": "",
+      "jenis": 1
+    }
+  ],
+  "kelas_jadwal_materi": [
+    {
+      "id_kjm": "kjm-1-1",
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_materi": 1,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "jadwal_materi": "2026-12-22",
+      "jenis": 1
+    },
+    {
+      "id_kjm": "kjm-2-1",
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_materi": 2,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "jadwal_materi": "2026-12-22",
+      "jenis": 2
+    },
+    {
+      "id_kjm": "kjm-3-1",
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_materi": 3,
+      "id_mapel": 43,
+      "id_kelas": 1,
+      "jadwal_materi": "2026-12-22",
+      "jenis": 1
+    }
+  ],
+  "log_materi": [
+    {
+      "id_log": "log-1-1",
+      "log_time": "2026-12-22 07:45:00",
+      "id_siswa": 1,
+      "jam_ke": 1,
+      "id_materi": "kjm-1-1",
+      "id_mapel": 8,
+      "log_type": 1,
+      "log_desc": "Membaca materi Bilangan Bulat",
+      "text": "Sudah dipelajari dan dicatat.",
+      "file": [],
+      "nilai": "90",
+      "catatan": "Sangat baik, aktif bertanya.",
+      "address": "127.0.0.1",
+      "agent": "Browser",
+      "device": "Desktop",
+      "finish_time": "2026-12-22 08:05:00"
+    },
+    {
+      "id_log": "log-2-1",
+      "log_time": "2026-12-22 08:15:00",
+      "id_siswa": 1,
+      "jam_ke": 2,
+      "id_materi": "kjm-2-1",
+      "id_mapel": 8,
+      "log_type": 2,
+      "log_desc": "Mengumpulkan tugas Operasi Hitung",
+      "text": "1) (-12) + 8 x 3 = 12. 2) Suhu akhir ruang pendingin adalah -4°C.",
+      "file": [],
+      "nilai": "95",
+      "catatan": "Langkah penyelesaian sangat rapi.",
+      "address": "127.0.0.1",
+      "agent": "Browser",
+      "device": "Desktop",
+      "finish_time": "2026-12-22 08:40:00"
+    }
+  ],
+  "kelas_catatan_mapel": [
+    {
+      "id_catatan": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "type": 2,
+      "id_siswa": 1,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_guru": 1,
+      "level": "4",
+      "tgl": "2026-12-20 09:00:00",
+      "text": "Rizky menunjukkan peningkatan sangat baik dalam pemecahan soal aljabar.",
+      "readed": "1",
+      "reading": [
+        1
+      ],
+      "jml": 1
+    }
+  ],
+  "kelas_catatan_wali": [
+    {
+      "id_catatan": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "type": 1,
+      "level": "1",
+      "tgl": "2026-12-21 08:00:00",
+      "id_siswa": null,
+      "id_kelas": 1,
+      "text": "Harap seluruh siswa VII-A memastikan kartu ujian dan token sudah dicek sebelum PAS dimulai.",
+      "readed": "1",
+      "reading": [
+        1,
+        2
+      ],
+      "jml": 2
+    }
+  ],
+  "cbt_jenis": [
+    {
+      "id_jenis": 1,
+      "nama_jenis": "Penilaian Harian",
+      "kode_jenis": "PH"
+    },
+    {
+      "id_jenis": 2,
+      "nama_jenis": "Penilaian Tengah Semester",
+      "kode_jenis": "PTS"
+    },
+    {
+      "id_jenis": 3,
+      "nama_jenis": "Penilaian Akhir Semester",
+      "kode_jenis": "PAS"
+    },
+    {
+      "id_jenis": 4,
+      "nama_jenis": "Penilaian Akhir Tahun",
+      "kode_jenis": "PAT"
+    },
+    {
+      "id_jenis": 5,
+      "nama_jenis": "Ujian Madrasah Berbasis Komputer",
+      "kode_jenis": "UMBK"
+    },
+    {
+      "id_jenis": 6,
+      "nama_jenis": "Try Out",
+      "kode_jenis": "TO"
+    },
+    {
+      "id_jenis": 7,
+      "nama_jenis": "Simulasi",
+      "kode_jenis": "SIML"
+    }
+  ],
+  "cbt_ruang": [
+    {
+      "id_ruang": 1,
+      "nama_ruang": "Ruang 1",
+      "kode_ruang": "LAB-KOM"
+    },
+    {
+      "id_ruang": 2,
+      "nama_ruang": "Ruang 2",
+      "kode_ruang": "R2"
+    },
+    {
+      "id_ruang": 3,
+      "nama_ruang": "Ruang 3",
+      "kode_ruang": "R3"
+    },
+    {
+      "id_ruang": 4,
+      "nama_ruang": "Ruang 4",
+      "kode_ruang": "R4"
+    },
+    {
+      "id_ruang": 5,
+      "nama_ruang": "Ruang 5",
+      "kode_ruang": "R5"
+    }
+  ],
+  "cbt_sesi": [
+    {
+      "id_sesi": 1,
+      "nama_sesi": "Sesi 1",
+      "kode_sesi": "S1",
+      "waktu_mulai": "07:30:00",
+      "waktu_akhir": "09:30:00",
+      "aktif": 1
+    },
+    {
+      "id_sesi": 2,
+      "nama_sesi": "Sesi 2",
+      "kode_sesi": "S2",
+      "waktu_mulai": "09:00:00",
+      "waktu_akhir": "12:30:00",
+      "aktif": 1
+    },
+    {
+      "id_sesi": 3,
+      "nama_sesi": "Sesi 3",
+      "kode_sesi": "S3",
+      "waktu_mulai": "10:30:00",
+      "waktu_akhir": "14:00:00",
+      "aktif": 1
+    }
+  ],
+  "cbt_sesi_siswa": [
+    {
+      "siswa_id": 9,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 10,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 11,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 12,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 13,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 14,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 15,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 16,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 17,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 18,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 19,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 20,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 21,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 22,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 23,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 24,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 25,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 26,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 3,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 9,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 10,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 11,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 12,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 13,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 14,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 15,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 16,
+      "kelas_id": 5,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 17,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 18,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 19,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 20,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 21,
+      "kelas_id": 6,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 22,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 23,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 24,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 25,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    },
+    {
+      "siswa_id": 26,
+      "kelas_id": 7,
+      "ruang_id": 1,
+      "sesi_id": 1,
+      "tp_id": 5,
+      "smt_id": 1
+    }
+  ],
+  "cbt_kelas_ruang": [
+    {
+      "id_kelas_ruang": "5-1-1",
+      "id_kelas": 5,
+      "id_ruang": 1,
+      "id_sesi": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "set_siswa": 1
+    },
+    {
+      "id_kelas_ruang": "6-2-1",
+      "id_kelas": 6,
+      "id_ruang": 2,
+      "id_sesi": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "set_siswa": 1
+    },
+    {
+      "id_kelas_ruang": "7-1-2",
+      "id_kelas": 7,
+      "id_ruang": 1,
+      "id_sesi": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "set_siswa": 1
+    }
+  ],
+  "cbt_nomor_peserta": [
+    {
+      "id_nomor": 9,
+      "id_siswa": 9,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-009"
+    },
+    {
+      "id_nomor": 10,
+      "id_siswa": 10,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-010"
+    },
+    {
+      "id_nomor": 11,
+      "id_siswa": 11,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-011"
+    },
+    {
+      "id_nomor": 12,
+      "id_siswa": 12,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-012"
+    },
+    {
+      "id_nomor": 13,
+      "id_siswa": 13,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-013"
+    },
+    {
+      "id_nomor": 14,
+      "id_siswa": 14,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-014"
+    },
+    {
+      "id_nomor": 15,
+      "id_siswa": 15,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-015"
+    },
+    {
+      "id_nomor": 16,
+      "id_siswa": 16,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-016"
+    },
+    {
+      "id_nomor": 17,
+      "id_siswa": 17,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XBME-017"
+    },
+    {
+      "id_nomor": 18,
+      "id_siswa": 18,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XBME-018"
+    },
+    {
+      "id_nomor": 19,
+      "id_siswa": 19,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XBME-019"
+    },
+    {
+      "id_nomor": 20,
+      "id_siswa": 20,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XBME-020"
+    },
+    {
+      "id_nomor": 21,
+      "id_siswa": 21,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XBME-021"
+    },
+    {
+      "id_nomor": 22,
+      "id_siswa": 22,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-022"
+    },
+    {
+      "id_nomor": 23,
+      "id_siswa": 23,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-023"
+    },
+    {
+      "id_nomor": 24,
+      "id_siswa": 24,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-024"
+    },
+    {
+      "id_nomor": 25,
+      "id_siswa": 25,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-025"
+    },
+    {
+      "id_nomor": 26,
+      "id_siswa": 26,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-026"
+    },
+    {
+      "id_nomor": 27,
+      "id_siswa": 9,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-009"
+    },
+    {
+      "id_nomor": 28,
+      "id_siswa": 10,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-010"
+    },
+    {
+      "id_nomor": 29,
+      "id_siswa": 11,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-011"
+    },
+    {
+      "id_nomor": 30,
+      "id_siswa": 12,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-012"
+    },
+    {
+      "id_nomor": 31,
+      "id_siswa": 13,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-013"
+    },
+    {
+      "id_nomor": 32,
+      "id_siswa": 14,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-014"
+    },
+    {
+      "id_nomor": 33,
+      "id_siswa": 15,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-015"
+    },
+    {
+      "id_nomor": 34,
+      "id_siswa": 16,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XAME-016"
+    },
+    {
+      "id_nomor": 35,
+      "id_siswa": 17,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "01-X-B-MERDEKA-001"
+    },
+    {
+      "id_nomor": 36,
+      "id_siswa": 18,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "01-X-B-MERDEKA-002"
+    },
+    {
+      "id_nomor": 37,
+      "id_siswa": 19,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "01-X-B-MERDEKA-003"
+    },
+    {
+      "id_nomor": 38,
+      "id_siswa": 20,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "01-X-B-MERDEKA-004"
+    },
+    {
+      "id_nomor": 39,
+      "id_siswa": 21,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "01-X-B-MERDEKA-005"
+    },
+    {
+      "id_nomor": 40,
+      "id_siswa": 22,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-022"
+    },
+    {
+      "id_nomor": 41,
+      "id_siswa": 23,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-023"
+    },
+    {
+      "id_nomor": 42,
+      "id_siswa": 24,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-024"
+    },
+    {
+      "id_nomor": 43,
+      "id_siswa": 25,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-025"
+    },
+    {
+      "id_nomor": 44,
+      "id_siswa": 26,
+      "id_tp": 5,
+      "id_smt": 1,
+      "nomor_peserta": "CBT-3-XIIP-026"
+    }
+  ],
+  "cbt_bank_soal": [
+    {
+      "id_bank": 1,
+      "bank_jenis_id": 3,
+      "bank_kode": "1",
+      "bank_level": "7",
+      "bank_kelas": [
+        5,
+        6,
+        7
+      ],
+      "bank_mapel_id": 8,
+      "bank_jurusan_id": 0,
+      "bank_guru_id": 5,
+      "bank_nama": "pangkat",
+      "kkm": 75,
+      "jml_soal": 0,
+      "jml_esai": 0,
+      "tampil_pg": 0,
+      "tampil_esai": 0,
+      "bobot_pg": 50,
+      "bobot_esai": 10,
+      "opsi": 4,
+      "date": "2026-12-23 10:07:52",
+      "status": 1,
+      "soal_agama": "-",
+      "id_tp": 3,
+      "id_smt": 1,
+      "deskripsi": "",
+      "jml_kompleks": 0,
+      "tampil_kompleks": 0,
+      "bobot_kompleks": 15,
+      "jml_jodohkan": 0,
+      "tampil_jodohkan": 0,
+      "bobot_jodohkan": 15,
+      "jml_isian": 0,
+      "tampil_isian": 0,
+      "bobot_isian": 10,
+      "status_soal": 1
+    }
+  ],
+  "cbt_soal": [],
+  "cbt_jadwal": [],
+  "cbt_token": {
+    "id_token": 1,
+    "token": "3AJ2S7",
+    "auto": 1,
+    "jarak": 5,
+    "updated": "2026-12-25 06:32:45",
+    "updated_ms": 1798180365718
+  },
+  "cbt_pengawas": [],
+  "cbt_kop_kartu": {
+    "id": 1,
+    "jenis": "kartu",
+    "header_1": "PEMERINTAH DAERAH KABUPATEN TULUNGAGUNG",
+    "header_2": "DINAS PENDIDIKAN",
+    "header_3": "SMP NEGERI 4 TULUNGAGUNG",
+    "header_4": "JL. KH ABDUL FATAH IV/1 TLP. (0355)322519 · T U L U N G A G U N G",
+    "tanggal": "Tulungagung, 22 Desember 2026",
+    "foto_profil_l": "",
+    "foto_profil_p": ""
+  },
+  "cbt_kop_absensi": {
+    "id": 1,
+    "jenis": "absensi",
+    "header_1": "PEMERINTAH DAERAH KABUPATEN TULUNGAGUNG",
+    "header_2": "DINAS PENDIDIKAN",
+    "header_3": "SMP NEGERI 4 TULUNGAGUNG",
+    "header_4": "JL. KH ABDUL FATAH IV/1 TLP. (0355)322519 · T U L U N G A G U N G",
+    "proktor": "Hendra Wijaya, S.Kom.",
+    "pengawas_1": "Budi Santoso, S.Pd.",
+    "pengawas_2": "Siti Aminah, M.Pd.",
+    "proktor_nip": "",
+    "pengawas_1_nip": "198609212010011008",
+    "pengawas_2_nip": ""
+  },
+  "cbt_kop_berita": {
+    "id": 1,
+    "jenis": "berita",
+    "header_1": "PEMERINTAH DAERAH KABUPATEN TULUNGAGUNG",
+    "header_2": "DINAS PENDIDIKAN",
+    "header_3": "SMP NEGERI 4 TULUNGAGUNG",
+    "header_4": "JL. KH ABDUL FATAH IV/1 TLP. (0355)322519 · T U L U N G A G U N G",
+    "proktor": "Hendra Wijaya, S.Kom.",
+    "proktor_nip": "",
+    "pengawas_1": "Budi Santoso, S.Pd.",
+    "pengawas_1_nip": "198609212010011008",
+    "pengawas_2": "Siti Aminah, M.Pd.",
+    "pengawas_2_nip": ""
+  },
+  "cbt_durasi_siswa": [],
+  "cbt_soal_siswa": [],
+  "cbt_nilai": [],
+  "cbt_rekap": [],
+  "cbt_rekap_nilai": [],
+  "log_ujian": [
+    {
+      "id_log": 1,
+      "log_time": "2026-12-22 07:32:00",
+      "id_siswa": 2,
+      "id_jadwal": 1,
+      "log_type": 1,
+      "log_desc": "Memulai ujian PAS-MTK-7",
+      "address": "127.0.0.1",
+      "agent": "Chrome",
+      "device": "Desktop",
+      "reset": 0,
+      "finish_time": "2026-12-22 08:14:15"
+    },
+    {
+      "id_log": 2,
+      "log_time": "2026-12-22 07:35:00",
+      "id_siswa": 3,
+      "id_jadwal": 1,
+      "log_type": 1,
+      "log_desc": "Memulai ujian PAS-MTK-7",
+      "address": "127.0.0.1",
+      "agent": "Chrome",
+      "device": "Desktop",
+      "reset": 0,
+      "finish_time": ""
+    }
+  ],
+  "post": [
+    {
+      "id_post": 2,
+      "dari": 2,
+      "dari_group": 2,
+      "kepada": "siswa",
+      "text": "Untuk siswa kelas VII-A, pastikan sudah mempelajari materi Bilangan Bulat dan mengerjakan tugas latihan sebelum mengikuti ujian PAS Matematika.",
+      "tanggal": "2026-12-22 07:00:00",
+      "updated": "2026-12-22 07:00:00"
+    }
+  ],
+  "post_comments": [
+    {
+      "id_comment": 1,
+      "id_post": 2,
+      "dari": 6,
+      "dari_group": 3,
+      "text": "Baik Pak Budi, materi sudah kami pelajari dan tugas sudah dikumpulkan.",
+      "tanggal": "2026-12-22 07:15:00",
+      "type": "1"
+    }
+  ],
+  "post_reply": [],
+  "running_text": [
+    {
+      "id_text": 1,
+      "text": "Pelaksanaan PAS Ganjil TP 2022/2023 berjalan lancar · Harap menjaga ketertiban selama ujian CBT berlangsung · Cek jadwal terbaru di dashboard."
+    }
+  ],
+  "rapor_admin_setting": [
+    {
+      "id_setting": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "kkm_tunggal": 1,
+      "kkm": 75,
+      "bobot_ph": 40,
+      "bobot_pts": 30,
+      "bobot_pas": 30,
+      "bobot_absen": 0,
+      "tgl_rapor_akhir": "2026-12-23",
+      "tgl_rapor_kelas_akhir": "2026-12-23",
+      "tgl_rapor_pts": "2026-10-15",
+      "nip_kepsek": 1,
+      "nip_walikelas": 1
+    }
+  ],
+  "rapor_kkm": [
+    {
+      "id_kkm": 1,
+      "kkm": 75,
+      "bobot_ph": 40,
+      "bobot_pts": 30,
+      "bobot_pas": 30,
+      "bobot_absen": 0,
+      "beban_jam": 5,
+      "id_tp": 3,
+      "id_smt": 1,
+      "jenis": 1,
+      "id_kelas": 1,
+      "id_mapel": 8
+    },
+    {
+      "id_kkm": 2,
+      "kkm": 75,
+      "bobot_ph": 40,
+      "bobot_pts": 30,
+      "bobot_pas": 30,
+      "bobot_absen": 0,
+      "beban_jam": 4,
+      "id_tp": 3,
+      "id_smt": 1,
+      "jenis": 1,
+      "id_kelas": 1,
+      "id_mapel": 6
+    },
+    {
+      "id_kkm": 3,
+      "kkm": 75,
+      "bobot_ph": 40,
+      "bobot_pts": 30,
+      "bobot_pas": 30,
+      "bobot_absen": 0,
+      "beban_jam": 4,
+      "id_tp": 3,
+      "id_smt": 1,
+      "jenis": 1,
+      "id_kelas": 1,
+      "id_mapel": 9
+    }
+  ],
+  "rapor_kikd": [
+    {
+      "id_kikd": 1,
+      "id_mapel_kelas": 8,
+      "aspek": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "materi_kikd": "Memahami dan mengoperasikan bilangan bulat, pecahan, himpunan, dan persamaan linear satu variabel."
+    },
+    {
+      "id_kikd": 2,
+      "id_mapel_kelas": 8,
+      "aspek": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "materi_kikd": "Menyelesaikan masalah kontekstual berkaitan dengan operasi aljabar dan aritmetika sosial."
+    }
+  ],
+  "rapor_nilai_harian": [
+    {
+      "id_nilai_harian": 1,
+      "id_siswa": 1,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "p1": "86",
+      "p2": "88",
+      "p3": "90",
+      "p4": "",
+      "p5": "",
+      "p6": "",
+      "p7": "",
+      "p8": "",
+      "p_rata_rata": "88",
+      "p_predikat": "B",
+      "p_deskripsi": "Sangat baik dalam memahami operasi bilangan bulat dan himpunan.",
+      "k1": "88",
+      "k2": "90",
+      "k3": "",
+      "k4": "",
+      "k5": "",
+      "k6": "",
+      "k7": "",
+      "k8": "",
+      "k_rata_rata": "89",
+      "k_predikat": "B",
+      "k_deskripsi": "Terampil menyelesaikan soal pemecahan masalah aljabar.",
+      "jml": 3
+    },
+    {
+      "id_nilai_harian": 2,
+      "id_siswa": 2,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "p1": "92",
+      "p2": "94",
+      "p3": "95",
+      "p4": "",
+      "p5": "",
+      "p6": "",
+      "p7": "",
+      "p8": "",
+      "p_rata_rata": "94",
+      "p_predikat": "A",
+      "p_deskripsi": "Sangat unggul pada seluruh kompetensi dasar Matematika.",
+      "k1": "92",
+      "k2": "96",
+      "k3": "",
+      "k4": "",
+      "k5": "",
+      "k6": "",
+      "k7": "",
+      "k8": "",
+      "k_rata_rata": "94",
+      "k_predikat": "A",
+      "k_deskripsi": "Sangat terampil mempresentasikan langkah penyelesaian.",
+      "jml": 3
+    }
+  ],
+  "rapor_nilai_pts": [
+    {
+      "id_nilai_pts": 1,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_siswa": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nilai": 87,
+      "predikat": "B"
+    },
+    {
+      "id_nilai_pts": 2,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_siswa": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nilai": 95,
+      "predikat": "A"
+    }
+  ],
+  "rapor_nilai_akhir": [
+    {
+      "id_nilai_akhir": 1,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_siswa": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nilai": 88,
+      "akhir": 88,
+      "predikat": "B"
+    },
+    {
+      "id_nilai_akhir": 2,
+      "id_mapel": 8,
+      "id_kelas": 1,
+      "id_siswa": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nilai": 98,
+      "akhir": 96,
+      "predikat": "A"
+    }
+  ],
+  "rapor_nilai_ekstra": [
+    {
+      "id_nilai_ekstra": 1,
+      "id_ekstra": 1,
+      "id_kelas": 1,
+      "id_siswa": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nilai": 90,
+      "predikat": "A",
+      "deskripsi": "Aktif dalam kegiatan kepramukaan dan baris-berbaris."
+    },
+    {
+      "id_nilai_ekstra": 2,
+      "id_ekstra": 1,
+      "id_kelas": 1,
+      "id_siswa": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nilai": 92,
+      "predikat": "A",
+      "deskripsi": "Menunjukkan kepemimpinan yang baik sebagai ketua regu."
+    }
+  ],
+  "rapor_data_sikap": [
+    {
+      "id_sikap": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "jenis": 1,
+      "kode": 1,
+      "sikap": "Berdoa sebelum dan sesudah melakukan kegiatan"
+    },
+    {
+      "id_sikap": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "jenis": 1,
+      "kode": 2,
+      "sikap": "Menjalankan ibadah sesuai agama yang dianut"
+    },
+    {
+      "id_sikap": 3,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "jenis": 2,
+      "kode": 1,
+      "sikap": "Jujur, disiplin, dan bertanggung jawab"
+    },
+    {
+      "id_sikap": 4,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "jenis": 2,
+      "kode": 2,
+      "sikap": "Santun dan peduli terhadap sesama"
+    }
+  ],
+  "rapor_nilai_sikap": [
+    {
+      "id_nilai_sikap": 1,
+      "id_siswa": 1,
+      "id_kelas": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "jenis": 1,
+      "nilai": {
+        "predikat": "A",
+        "sl1": "1",
+        "sl2": "2",
+        "pb": "2"
+      },
+      "deskripsi": "Selalu bersikap taat beribadah dan berdoa dengan khidmat."
+    },
+    {
+      "id_nilai_sikap": 2,
+      "id_siswa": 1,
+      "id_kelas": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "jenis": 2,
+      "nilai": {
+        "predikat": "A",
+        "sl1": "1",
+        "sl2": "2",
+        "pb": "1"
+      },
+      "deskripsi": "Sangat jujur, disiplin, dan santun dalam pergaulan di kelas."
+    }
+  ],
+  "rapor_prestasi": [
+    {
+      "id_ranking": 1,
+      "id_kelas": 1,
+      "id_siswa": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "ranking": 1,
+      "deskripsi": "Peringkat 1 Kelas VII-A",
+      "p1": "Juara 1 Olimpiade Matematika Tingkat Kota",
+      "p1_desk": "Bidang Akademik",
+      "p2": "",
+      "p2_desk": "",
+      "p3": "",
+      "p3_desk": ""
+    },
+    {
+      "id_ranking": 2,
+      "id_kelas": 1,
+      "id_siswa": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "ranking": 2,
+      "deskripsi": "Peringkat 2 Kelas VII-A",
+      "p1": "Juara 2 Lomba Cerdas Cermat",
+      "p1_desk": "Tingkat Kecamatan",
+      "p2": "",
+      "p2_desk": "",
+      "p3": "",
+      "p3_desk": ""
+    }
+  ],
+  "rapor_data_fisik": [
+    {
+      "id_fisik": 1,
+      "id_kelas": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "nama_fisik": "Pemeriksaan Kesehatan Semester Ganjil"
+    }
+  ],
+  "rapor_fisik": [
+    {
+      "id_fisik": 1,
+      "id_kelas": 1,
+      "id_siswa": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "kondisi": {
+        "penglihatan": "Baik",
+        "pendengaran": "Baik",
+        "gigi": "Baik",
+        "lain": "Sehat"
+      },
+      "tinggi": 158,
+      "berat": 48
+    },
+    {
+      "id_fisik": 2,
+      "id_kelas": 1,
+      "id_siswa": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "kondisi": {
+        "penglihatan": "Baik",
+        "pendengaran": "Baik",
+        "gigi": "Baik",
+        "lain": "Sehat"
+      },
+      "tinggi": 154,
+      "berat": 45
+    }
+  ],
+  "rapor_data_catatan": [
+    {
+      "id_catatan": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "jenis": 1,
+      "kode": 1,
+      "deskripsi": "Pertahankan prestasi belajar dan tingkatkan keaktifan berorganisasi.",
+      "rank": "1"
+    }
+  ],
+  "rapor_catatan_wali": [
+    {
+      "id_catatan_wali": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_siswa": 1,
+      "nilai": {
+        "sakit": 1,
+        "izin": 0,
+        "alpa": 0
+      },
+      "deskripsi": "Pertahankan semangat belajar dan kedisiplinan yang sudah sangat baik."
+    },
+    {
+      "id_catatan_wali": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_kelas": 1,
+      "id_siswa": 2,
+      "nilai": {
+        "sakit": 0,
+        "izin": 1,
+        "alpa": 0
+      },
+      "deskripsi": "Prestasi akademik sangat membanggakan, terus kembangkan potensi diri."
+    }
+  ],
+  "rapor_naik": [
+    {
+      "id_naik": 1,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 1,
+      "naik": 1
+    },
+    {
+      "id_naik": 2,
+      "id_tp": 3,
+      "id_smt": 1,
+      "id_siswa": 2,
+      "naik": 1
+    }
+  ],
+  "master_hari_efektif": [
+    {
+      "id_hari_efektif": 1,
+      "jml_hari_efektif": 112
+    }
+  ],
+  "buku_induk": [
+    {
+      "id_siswa": 101,
+      "uid": "uid-alumni-1",
+      "nisn": "0061234901",
+      "nis": "192007011",
+      "nama": "Raka Mahendra Putra",
+      "jenis_kelamin": "L",
+      "tempat_lahir": "Bogor",
+      "tanggal_lahir": "2006-04-12",
+      "agama": "Islam",
+      "status_keluarga": "1",
+      "anak_ke": 1,
+      "alamat": "Jl. Pahlawan No. 18, Bogor",
+      "hp": "085712340001",
+      "nama_ayah": "Sutrisno",
+      "nama_ibu": "Mulyani",
+      "sekolah_asal": "SDN 01 Cibinong",
+      "kelas_awal": 7,
+      "tahun_masuk": "2019",
+      "tahun_lulus": "2022",
+      "no_ijazah": "DN-02/SMP/2022/00142",
+      "status": 2
+    },
+    {
+      "id_siswa": 102,
+      "uid": "uid-alumni-2",
+      "nisn": "0061234902",
+      "nis": "192007012",
+      "nama": "Citra Kirana Dewi",
+      "jenis_kelamin": "P",
+      "tempat_lahir": "Jakarta",
+      "tanggal_lahir": "2006-09-05",
+      "agama": "Islam",
+      "status_keluarga": "1",
+      "anak_ke": 2,
+      "alamat": "Jl. Siliwangi No. 7, Bogor",
+      "hp": "085712340002",
+      "nama_ayah": "Hendarto",
+      "nama_ibu": "Kartika",
+      "sekolah_asal": "SDN 02 Cibinong",
+      "kelas_awal": 7,
+      "tahun_masuk": "2019",
+      "tahun_lulus": "2022",
+      "no_ijazah": "DN-02/SMP/2022/00143",
+      "status": 2
+    }
+  ],
+  "log": [
+    {
+      "id_log": 2,
+      "log_time": "2026-12-23 05:27:03",
+      "id_user": 1,
+      "id_group": 1,
+      "name_group": "admin",
+      "log_type": 1,
+      "log_desc": "Login berhasil (admin)",
+      "address": "127.0.0.1",
+      "agent": "curl/7.88.1",
+      "device": "Browser"
+    },
+    {
+      "id_log": 1,
+      "log_time": "2026-12-22 06:30:00",
+      "id_user": 1,
+      "id_group": 1,
+      "name_group": "admin",
+      "log_type": 1,
+      "log_desc": "Inisialisasi database CBT2 v1.5.3",
+      "address": "127.0.0.1",
+      "agent": "System",
+      "device": "Server"
+    }
+  ]
+}
