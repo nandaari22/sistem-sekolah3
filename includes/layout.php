@@ -705,14 +705,93 @@ function renderLayoutStart(array $user, string $effectiveMenu, string $activeNav
       #app-sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
       #app-sidebar.-translate-x-full { transform: translateX(-100%); }
     }
+    html.cbt-exam-locked,
+    body.cbt-exam-locked {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+      background: #f1f5f9 !important;
+      background-image: none !important;
+    }
     body.cbt-exam-locked #app-sidebar,
     body.cbt-exam-locked #mobile-backdrop,
     body.cbt-exam-locked #app-header,
-    body.cbt-exam-locked #sksd-toast-container {
+    body.cbt-exam-locked #sksd-toast-container,
+    body.cbt-exam-locked #sksd-confirm-modal,
+    body.cbt-exam-locked #sksd-app-bg-layer,
+    body.cbt-exam-locked .cbt2-exam-hide-on-lock,
+    body.cbt-exam-locked #cbt2HeroWrap,
+    body.cbt-exam-locked #cbt2ConfirmBox,
+    body.cbt-exam-locked #cbt2ExamPageRoot > :not(#cbt2RunnerBox):not(#cbt2FinishConfirmModal) {
       display: none !important;
     }
     body.cbt-exam-locked #app-main-shell {
+      position: relative !important;
       z-index: 60 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      background: #f1f5f9 !important;
+    }
+    body.cbt-exam-locked #app-main-shell main,
+    body.cbt-exam-locked #cbt-root,
+    body.cbt-exam-locked #cbtPanelStudent,
+    body.cbt-exam-locked #cbtStudentContent,
+    body.cbt-exam-locked #cbt2-root,
+    body.cbt-exam-locked #cbt2ExamPageRoot {
+      padding: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+      min-height: 0 !important;
+    }
+    body.cbt-exam-locked #cbtLockedOverlay,
+    body.cbt-exam-locked #cbt2RunnerBox:not(.hidden) {
+      display: block !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 120 !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      min-height: 100dvh !important;
+      background: #f1f5f9 !important;
+      background-image: none !important;
+      overflow-y: auto !important;
+      overscroll-behavior: none !important;
+    }
+    body.cbt-exam-locked #cbtLockedOverlay .cbt-exam-frame,
+    body.cbt-exam-locked #cbt2RunnerBox:not(.hidden) .cbt-exam-frame {
+      max-width: 64rem;
+      margin-left: auto;
+      margin-right: auto;
+      padding: 1rem;
+    }
+    @media (min-width: 640px) {
+      body.cbt-exam-locked #cbtLockedOverlay .cbt-exam-frame,
+      body.cbt-exam-locked #cbt2RunnerBox:not(.hidden) .cbt-exam-frame {
+        padding: 1.5rem;
+      }
+    }
+    @media (min-width: 768px) {
+      body.cbt-exam-locked #cbtLockedOverlay .cbt-exam-frame,
+      body.cbt-exam-locked #cbt2RunnerBox:not(.hidden) .cbt-exam-frame {
+        padding: 2rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      body.cbt-exam-locked #cbtLockedOverlay .cbt-exam-frame,
+      body.cbt-exam-locked #cbt2RunnerBox:not(.hidden) .cbt-exam-frame {
+        padding: 2.5rem;
+      }
+    }
+    body.cbt-exam-locked #cbtConfirmFinishModal:not(.hidden),
+    body.cbt-exam-locked #cbt2FinishConfirmModal:not(.hidden) {
+      display: flex !important;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 140 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 1rem !important;
+      background: rgba(15, 23, 42, 0.55) !important;
     }
     @keyframes navGradientShift {
       0% { background-position: 0% 50%; }

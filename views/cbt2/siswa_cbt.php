@@ -102,6 +102,7 @@ $cardGradients = [
 ];
 ?>
 <div class="space-y-3" id="cbt2ExamPageRoot">
+  <div id="cbt2HeroWrap" class="cbt2-exam-hide-on-lock">
   <?= cbt2RenderHero(
       'Jadwal Ujian CBT Berlangsung',
       'Kelas ' . $cbt2CurrentKelasName . ' · ' . count($liveJadwal) . ' jadwal ujian aktif tersedia saat ini.',
@@ -110,6 +111,7 @@ $cardGradients = [
       $heroRightHtml,
       'sparkles'
   ) ?>
+  </div>
 
   <?php if ($selectedJadwal !== null):
     $bank = $cbt2BankMap[(string)($selectedJadwal['id_bank'] ?? '')] ?? [];
@@ -188,9 +190,17 @@ $cardGradients = [
       </div>
     </section>
 
-    <!-- Active Exam Runner -->
-    <div id="cbt2RunnerBox" class="hidden space-y-3">
-      <div id="cbt2GuardBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3.5 py-2.5 text-xs font-medium items-center justify-between gap-2">
+    <!-- Active Exam Runner (Layar Terkunci Rapi) -->
+    <div id="cbt2RunnerBox" class="hidden fixed inset-0 z-[120] min-h-[100dvh] bg-slate-100 overflow-y-auto overscroll-none select-none">
+      <div class="cbt-exam-frame max-w-5xl mx-auto p-4 sm:p-6 md:p-8 lg:p-10 space-y-4 sm:space-y-5">
+      <div class="bg-gradient-to-r from-slate-900 via-teal-950 to-indigo-950 text-slate-100 rounded-2xl px-4 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+          <span class="font-semibold text-amber-300 whitespace-nowrap">Mode Ujian Terkunci</span>
+          <span class="text-slate-300 hidden sm:inline truncate">&middot; Jangan pindah tab/browser atau split-screen HP. Sleep HP tidak menutup soal.</span>
+        </div>
+      </div>
+      <div id="cbt2GuardBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-3 text-xs font-medium items-center justify-between gap-3 shadow-xs">
         <div class="flex items-start gap-2">
           <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
           <span id="cbt2GuardBannerText"></span>
@@ -198,62 +208,57 @@ $cardGradients = [
         <button type="button" id="cbt2GuardClose" class="p-0.5 text-amber-700 hover:text-amber-900 font-bold cursor-pointer">&times;</button>
       </div>
 
-      <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-col gap-0.5">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="cbt2SoalCounter" class="px-2.5 py-0.5 bg-teal-700 text-white font-mono text-xs font-bold rounded-md tabular-nums">Soal 1 / 1</span>
-            <span id="cbt2JenisBadge" class="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold rounded-md">PG</span>
-            <span id="cbt2BankTitle" class="text-xs font-semibold text-slate-900"><?= e((string)($bank['bank_nama'] ?? $mapel['nama_mapel'] ?? 'Ujian')) ?></span>
-          </div>
-          <div class="text-[11px] text-slate-500">
-            Proteksi Ujian Aktif: Jangan pindah browser/tab baru &amp; jangan split-screen (layar HP 2). Sleep HP tidak menutup soal.
-          </div>
+      <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm px-4 py-3 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+          <span id="cbt2SoalCounter" class="px-2.5 py-1 bg-teal-700 text-white font-mono text-xs font-bold rounded-lg tabular-nums shrink-0">Soal 1 / 1</span>
+          <span id="cbt2JenisBadge" class="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold rounded-md shrink-0">PG</span>
+          <span id="cbt2BankTitle" class="text-sm font-semibold text-slate-900 truncate"><?= e((string)($bank['bank_nama'] ?? $mapel['nama_mapel'] ?? 'Ujian')) ?></span>
         </div>
-        <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1 border border-slate-200 rounded-lg p-1">
-            <button type="button" id="cbt2FontDown" class="p-1 text-slate-600 hover:bg-slate-100 rounded cursor-pointer" aria-label="Perkecil teks">
+        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+          <div class="flex items-center gap-1 border border-slate-200 rounded-xl p-1 bg-slate-50/70">
+            <button type="button" id="cbt2FontDown" class="p-1.5 text-slate-600 hover:bg-white hover:shadow-xs rounded-lg cursor-pointer transition-all" aria-label="Perkecil teks">
               <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
             </button>
-            <button type="button" id="cbt2FontUp" class="p-1 text-slate-600 hover:bg-slate-100 rounded cursor-pointer" aria-label="Perbesar teks">
+            <button type="button" id="cbt2FontUp" class="p-1.5 text-slate-600 hover:bg-white hover:shadow-xs rounded-lg cursor-pointer transition-all" aria-label="Perbesar teks">
               <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-          <div class="px-2.5 py-1.5 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
+          <div class="px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-center gap-1.5 font-mono text-xs font-bold tabular-nums">
             <i data-lucide="clock" class="w-3.5 h-3.5"></i>
             <span id="cbt2TimerText">00:00</span>
           </div>
-          <button type="button" id="cbt2ToggleNavBtn" class="px-2.5 py-1.5 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
+          <button type="button" id="cbt2ToggleNavBtn" class="px-3 py-1.5 border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors">
             <i data-lucide="grid" class="w-3.5 h-3.5"></i>
             <span id="cbt2ProgressBadge">Daftar Soal (0/0)</span>
           </button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-        <div id="cbt2QuestionCol" class="lg:col-span-12 bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+        <div id="cbt2QuestionCol" class="lg:col-span-12 bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 sm:p-6 md:p-7 space-y-5">
           <div id="cbt2QuestionStem" class="text-slate-900 leading-relaxed select-none prose prose-sm max-w-none"></div>
-          <div id="cbt2AnswerArea" class="space-y-2.5"></div>
+          <div id="cbt2AnswerArea" class="space-y-3"></div>
 
-          <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <button type="button" id="cbt2PrevBtn" class="px-4 py-2 text-xs font-semibold border border-slate-300 rounded-lg disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer">
+          <div class="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="cbt2PrevBtn" class="px-4 py-2 text-xs font-semibold border border-slate-300 rounded-xl disabled:opacity-40 inline-flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="arrow-left" class="w-4 h-4"></i> Soal Sebelumnya
             </button>
-            <label class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer select-none">
+            <label id="cbt2RaguLabel" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 inline-flex items-center gap-1.5 cursor-pointer select-none transition-colors">
               <input type="checkbox" id="cbt2RaguCheck" class="rounded border-amber-400 text-amber-600">
-              <i data-lucide="flag" class="w-3.5 h-3.5 text-amber-600"></i> Tandai Ragu-ragu
+              <i data-lucide="flag" class="w-3.5 h-3.5 text-amber-600"></i> <span id="cbt2RaguText">Tandai Ragu-ragu</span>
             </label>
             <div class="flex items-center gap-2">
-              <button type="button" id="cbt2NextBtn" class="px-4 py-2 text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+              <button type="button" id="cbt2NextBtn" class="px-4 py-2 text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
                 Soal Berikutnya <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
-              <button type="button" id="cbt2FinishBtn" class="px-4 py-2 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg inline-flex items-center gap-1.5 cursor-pointer">
+              <button type="button" id="cbt2FinishBtn" class="hidden px-4 py-2 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl inline-flex items-center gap-1.5 cursor-pointer">
                 <i data-lucide="check-circle" class="w-4 h-4"></i> Selesai Ujian
               </button>
             </div>
           </div>
         </div>
 
-        <aside id="cbt2NavPanel" class="hidden lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+        <aside id="cbt2NavPanel" class="hidden lg:col-span-4 bg-white border border-slate-200/90 rounded-2xl shadow-sm p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">Navigasi Nomor Soal</h4>
             <span id="cbt2ProgressLabel" class="text-[11px] font-medium text-teal-700 tabular-nums">0 / 0</span>
@@ -264,15 +269,16 @@ $cardGradients = [
             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum</span>
           </div>
           <div id="cbt2NavGrid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-1.5"></div>
-          <button type="button" id="cbt2FinishSidebarBtn" class="w-full py-2.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <button type="button" id="cbt2FinishSidebarBtn" class="w-full py-2.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl inline-flex items-center justify-center gap-1.5 cursor-pointer">
             <i data-lucide="check-circle" class="w-4 h-4"></i> Selesai &amp; Kumpulkan Ujian
           </button>
         </aside>
       </div>
+      </div>
     </div>
 
     <!-- In-UI Confirm Finish Modal (replaces window.confirm) -->
-    <div id="cbt2FinishConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-4">
+    <div id="cbt2FinishConfirmModal" class="hidden fixed inset-0 z-[140] bg-slate-900/55 backdrop-blur-[2px] items-center justify-center p-4">
       <div class="bg-white rounded-2xl border border-slate-200 max-w-sm w-full overflow-hidden shadow-xl">
         <div class="h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
         <div class="p-4 space-y-3">
@@ -339,6 +345,286 @@ $cardGradients = [
         var baselineW = window.innerWidth;
         var JODOH_COLORS = ['#0d9488', '#4f46e5', '#d97706', '#e11d48', '#0284c7', '#7c3aed', '#059669', '#db2777'];
         var jodohRuntime = null;
+        var EXAM_CHANNEL_NAME = 'cbt2_exam_channel';
+        var EXAM_TAB_LOCK_KEY = 'cbt2.activeExamLock';
+        var sleepStorageKey = 'cbt2.mobileSleep.' + String(siswaId) + '.' + String(jadwalId);
+        var pageInstanceId = 'cbt2-page-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        var guardBannerTimer = null;
+        var wakeLockSentinel = null;
+        var lockChannel = null;
+        var lockListenersAttached = false;
+        var prevOverflow = '';
+        var prevOverscroll = '';
+        var blurTimer = null;
+
+        function formatSleepDurationLabel(sec) {
+          var s = Math.max(1, Math.floor(sec));
+          if (s < 60) return s + ' detik';
+          var m = Math.floor(s / 60);
+          var rem = s % 60;
+          return rem > 0 ? (m + ' menit ' + rem + ' detik (' + s + ' detik)') : (m + ' menit (' + s + ' detik)');
+        }
+
+        function requestCbt2WakeLock() {
+          try {
+            if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function' && !document.hidden) {
+              navigator.wakeLock.request('screen').then(function (s) {
+                wakeLockSentinel = s;
+              }).catch(function () {});
+            }
+          } catch (_) {}
+        }
+
+        function releaseCbt2WakeLock() {
+          if (wakeLockSentinel) {
+            try { wakeLockSentinel.release(); } catch (_) {}
+            wakeLockSentinel = null;
+          }
+        }
+
+        function showGuardNotice(msg, autoHideMs) {
+          var banner = document.getElementById('cbt2GuardBanner');
+          var textEl = document.getElementById('cbt2GuardBannerText');
+          if (guardBannerTimer) {
+            clearTimeout(guardBannerTimer);
+            guardBannerTimer = null;
+          }
+          if (banner && textEl) {
+            textEl.textContent = msg;
+            banner.classList.remove('hidden');
+            banner.classList.add('flex');
+            if (autoHideMs && autoHideMs > 0) {
+              guardBannerTimer = setTimeout(function () {
+                guardBannerTimer = null;
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+              }, autoHideMs);
+            }
+          }
+        }
+
+        function onExamPopState() {
+          if (!started) return;
+          try {
+            window.history.pushState({ cbt2ExamLock: true }, '', window.location.href);
+          } catch (_) {}
+          showGuardNotice('Layar ujian terkunci. Kirimkan jawaban terlebih dahulu melalui tombol Selesai Ujian untuk kembali normal.');
+        }
+
+        function onExamBeforeUnload(e) {
+          if (!started) return;
+          e.preventDefault();
+          e.returnValue = 'Keluar dari halaman ujian akan menganggap ujian selesai.';
+        }
+
+        function onExamKeyDown(e) {
+          if (!started) return;
+          var target = e.target;
+          var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+          var isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(target && target.isContentEditable);
+          var key = String(e.key || '').toLowerCase();
+          if (
+            e.key === 'Escape' ||
+            e.key === 'F5' ||
+            e.key === 'F11' ||
+            e.key === 'F12' ||
+            e.key === 'PrintScreen' ||
+            (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) ||
+            ((e.ctrlKey || e.metaKey) && ['r', 'w', 't', 'n', 'p', 'u', 's'].includes(key)) ||
+            ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+            (!isEditable && (e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'a'].includes(key))
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }
+
+        function onExamContextMenu(e) {
+          if (!started) return;
+          var target = e.target;
+          var tag = target && target.tagName ? target.tagName.toUpperCase() : '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || (target && target.isContentEditable)) return;
+          e.preventDefault();
+        }
+
+        function onExamStoragePing(e) {
+          if (!started || !e || e.key !== EXAM_TAB_LOCK_KEY || !e.newValue) return;
+          try {
+            var parsed = JSON.parse(e.newValue);
+            if (parsed && Number(parsed.id_siswa) === Number(siswaId) && parsed.pageInstanceId !== pageInstanceId) {
+              submitFinishExam('Terdeteksi membuka tab atau browser baru saat ujian berlangsung. Ujian dianggap selesai.');
+            }
+          } catch (_) {}
+        }
+
+        function onExamBlur() {
+          if (!started) return;
+          if (Date.now() < examArmedAtMs) return;
+          if (isMobileDevice()) return;
+          if (blurTimer) clearTimeout(blurTimer);
+          blurTimer = setTimeout(function () {
+            if (!started) return;
+            var ae = document.activeElement;
+            var tag = ae && ae.tagName ? ae.tagName.toUpperCase() : '';
+            if (tag === 'SELECT') return;
+            if (!document.hasFocus()) {
+              submitFinishExam('Terdeteksi berpindah ke jendela atau browser baru saat ujian berlangsung. Ujian dianggap selesai.');
+            }
+          }, 500);
+        }
+
+        function recordMobileSleepStart() {
+          if (hiddenAt) return;
+          var now = Date.now();
+          hiddenAt = now;
+          try { localStorage.setItem(sleepStorageKey, String(now)); } catch (_) {}
+        }
+
+        function handleMobileResume() {
+          if (!started) return;
+          var sleepStart = hiddenAt;
+          if (!sleepStart) {
+            try {
+              var saved = localStorage.getItem(sleepStorageKey);
+              if (saved) {
+                var parsed = Number(saved);
+                if (isFinite(parsed) && parsed > 0) sleepStart = parsed;
+              }
+            } catch (_) {}
+          }
+          hiddenAt = null;
+          try { localStorage.removeItem(sleepStorageKey); } catch (_) {}
+          syncWallClock();
+          if (sleepStart && remainingSec > 0) {
+            var elapsedMs = Math.max(0, Date.now() - sleepStart);
+            if (elapsedMs >= 800) {
+              var sleepSec = Math.max(1, Math.floor(elapsedMs / 1000));
+              showGuardNotice('Layar HP sempat nonaktif/sleep selama ' + formatSleepDurationLabel(sleepSec) + '. Ujian tetap dilanjutkan selama waktu masih tersedia.', 7000);
+            }
+            apiCall('cbt2_exam_sleep', {
+              id_siswa: siswaId,
+              id_jadwal: jadwalId,
+              hidden_since_ms: null
+            }).catch(function () {});
+          }
+          requestCbt2WakeLock();
+        }
+
+        function onExamPageHide(e) {
+          if (isMobileDevice()) {
+            if (started && Date.now() >= examArmedAtMs) {
+              recordMobileSleepStart();
+            }
+            return;
+          }
+          if ((e && e.persisted) || !started) return;
+          try {
+            fetch('api.php?action=cbt2_exam_finish', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json', 'X-CBT2-Tab-Id': tabId },
+              body: JSON.stringify({
+                id_siswa: siswaId,
+                id_jadwal: jadwalId,
+                lama_ujian: formatLama(elapsedSec),
+                reason: 'Terdeteksi menutup atau meninggalkan halaman ujian.'
+              }),
+              keepalive: true
+            });
+          } catch (_) {}
+        }
+
+        function attachExamLockListeners() {
+          document.documentElement.classList.add('cbt-exam-locked');
+          document.body.classList.add('cbt-exam-locked');
+          if (typeof toggleSidebar === 'function') {
+            try { toggleSidebar(false); } catch (_) {}
+          }
+          if (lockListenersAttached) return;
+          lockListenersAttached = true;
+          prevOverflow = document.body.style.overflow || '';
+          prevOverscroll = document.documentElement.style.overscrollBehavior || '';
+          document.body.style.overflow = 'hidden';
+          document.documentElement.style.overscrollBehavior = 'none';
+          requestCbt2WakeLock();
+          try {
+            window.history.pushState({ cbt2ExamLock: true }, '', window.location.href);
+          } catch (_) {}
+          try {
+            localStorage.setItem(EXAM_TAB_LOCK_KEY, JSON.stringify({
+              id_siswa: siswaId,
+              id_jadwal: jadwalId,
+              pageInstanceId: pageInstanceId,
+              tabId: tabId,
+              ts: Date.now()
+            }));
+          } catch (_) {}
+          try {
+            if (typeof BroadcastChannel !== 'undefined') {
+              lockChannel = new BroadcastChannel(EXAM_CHANNEL_NAME);
+              lockChannel.postMessage({
+                type: 'EXAM_ACTIVE',
+                id_siswa: siswaId,
+                id_jadwal: jadwalId,
+                pageInstanceId: pageInstanceId,
+                tabId: tabId
+              });
+              lockChannel.onmessage = function (ev) {
+                if (!started) return;
+                var data = (ev && ev.data) || {};
+                if (Number(data.id_siswa) !== Number(siswaId)) return;
+                if ((data.pageInstanceId && data.pageInstanceId !== pageInstanceId) || (data.tabId && data.tabId !== tabId)) {
+                  submitFinishExam('Terdeteksi berpindah ke tab atau browser baru saat ujian berlangsung. Ujian dianggap selesai.');
+                }
+              };
+            }
+          } catch (_) {}
+          window.addEventListener('popstate', onExamPopState);
+          window.addEventListener('beforeunload', onExamBeforeUnload);
+          window.addEventListener('keydown', onExamKeyDown, true);
+          document.addEventListener('contextmenu', onExamContextMenu);
+          window.addEventListener('storage', onExamStoragePing);
+          window.addEventListener('blur', onExamBlur);
+          window.addEventListener('pagehide', onExamPageHide);
+        }
+
+        function detachExamLockListeners() {
+          if (blurTimer) {
+            clearTimeout(blurTimer);
+            blurTimer = null;
+          }
+          if (guardBannerTimer) {
+            clearTimeout(guardBannerTimer);
+            guardBannerTimer = null;
+          }
+          hiddenAt = null;
+          try { localStorage.removeItem(sleepStorageKey); } catch (_) {}
+          releaseCbt2WakeLock();
+          if (lockChannel) {
+            try { lockChannel.close(); } catch (_) {}
+            lockChannel = null;
+          }
+          try {
+            var cur = localStorage.getItem(EXAM_TAB_LOCK_KEY);
+            if (cur && cur.indexOf(pageInstanceId) !== -1) {
+              localStorage.removeItem(EXAM_TAB_LOCK_KEY);
+            }
+          } catch (_) {}
+          document.documentElement.classList.remove('cbt-exam-locked');
+          document.body.classList.remove('cbt-exam-locked');
+          if (lockListenersAttached) {
+            lockListenersAttached = false;
+            document.body.style.overflow = prevOverflow || '';
+            document.documentElement.style.overscrollBehavior = prevOverscroll || '';
+            window.removeEventListener('popstate', onExamPopState);
+            window.removeEventListener('beforeunload', onExamBeforeUnload);
+            window.removeEventListener('keydown', onExamKeyDown, true);
+            document.removeEventListener('contextmenu', onExamContextMenu);
+            window.removeEventListener('storage', onExamStoragePing);
+            window.removeEventListener('blur', onExamBlur);
+            window.removeEventListener('pagehide', onExamPageHide);
+          }
+        }
 
         function isMobileDevice() {
           var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
@@ -513,6 +799,7 @@ $cardGradients = [
         window.addEventListener('resize', redrawExamJodohSvg);
 
 
+        var heroWrap = document.getElementById('cbt2HeroWrap');
         var confirmBox = document.getElementById('cbt2ConfirmBox');
         var runnerBox = document.getElementById('cbt2RunnerBox');
         var finishedBox = document.getElementById('cbt2FinishedBox');
@@ -744,10 +1031,21 @@ $cardGradients = [
           }
 
           var ragu = document.getElementById('cbt2RaguCheck');
-          ragu.checked = Number(it.soal_end) === 1;
+          var isRaguNow = Number(it.soal_end) === 1;
+          ragu.checked = isRaguNow;
+          var raguLabel = document.getElementById('cbt2RaguLabel');
+          var raguText = document.getElementById('cbt2RaguText');
+          if (raguLabel) {
+            raguLabel.className = 'px-4 py-2 text-xs font-semibold rounded-xl border inline-flex items-center gap-1.5 cursor-pointer select-none transition-colors ' + (isRaguNow ? 'bg-amber-100 border-amber-400 text-amber-900' : 'border-slate-300 text-slate-700');
+          }
+          if (raguText) {
+            raguText.textContent = isRaguNow ? 'Ragu-ragu (Aktif)' : 'Tandai Ragu-ragu';
+          }
 
           document.getElementById('cbt2PrevBtn').disabled = curIdx === 0;
-          document.getElementById('cbt2NextBtn').classList.toggle('hidden', curIdx >= items.length - 1);
+          var isLastQ = curIdx >= items.length - 1;
+          document.getElementById('cbt2NextBtn').classList.toggle('hidden', isLastQ);
+          document.getElementById('cbt2FinishBtn').classList.toggle('hidden', !isLastQ);
 
           var area = document.getElementById('cbt2AnswerArea');
           area.innerHTML = '';
@@ -1229,13 +1527,21 @@ $cardGradients = [
         function handleExamEnded(info) {
           started = false;
           closeFinishConfirm();
+          detachExamLockListeners();
           if (timerHandle) {
             clearInterval(timerHandle);
             timerHandle = null;
           }
           runnerBox.classList.add('hidden');
           confirmBox.classList.add('hidden');
+          if (heroWrap) heroWrap.classList.remove('hidden');
           finishedBox.classList.remove('hidden');
+          var finConfirmBtn = document.getElementById('cbt2FinishConfirmBtn');
+          if (finConfirmBtn) {
+            finConfirmBtn.disabled = false;
+            finConfirmBtn.textContent = 'Ya, Selesai Ujian';
+          }
+          try { window.scrollTo(0, 0); } catch (_) {}
 
           var title = document.getElementById('cbt2FinishTitle');
           var sub = document.getElementById('cbt2FinishSubtitle');
@@ -1281,14 +1587,31 @@ $cardGradients = [
         }
 
         document.getElementById('cbt2PrevBtn').addEventListener('click', function () {
-          if (curIdx > 0) { curIdx--; renderQuestion(); }
+          if (curIdx > 0) {
+            curIdx--;
+            renderQuestion();
+            if (runnerBox) runnerBox.scrollTop = 0;
+          }
         });
         document.getElementById('cbt2NextBtn').addEventListener('click', function () {
-          if (curIdx < items.length - 1) { curIdx++; renderQuestion(); }
+          if (curIdx < items.length - 1) {
+            curIdx++;
+            renderQuestion();
+            if (runnerBox) runnerBox.scrollTop = 0;
+          }
         });
         document.getElementById('cbt2RaguCheck').addEventListener('change', function (e) {
           if (!items.length) return;
-          items[curIdx].soal_end = e.target.checked ? 1 : 0;
+          var checked = !!e.target.checked;
+          items[curIdx].soal_end = checked ? 1 : 0;
+          var raguLabel = document.getElementById('cbt2RaguLabel');
+          var raguText = document.getElementById('cbt2RaguText');
+          if (raguLabel) {
+            raguLabel.className = 'px-4 py-2 text-xs font-semibold rounded-xl border inline-flex items-center gap-1.5 cursor-pointer select-none transition-colors ' + (checked ? 'bg-amber-100 border-amber-400 text-amber-900' : 'border-slate-300 text-slate-700');
+          }
+          if (raguText) {
+            raguText.textContent = checked ? 'Ragu-ragu (Aktif)' : 'Tandai Ragu-ragu';
+          }
           renderNav();
           saveAnswer(items[curIdx]);
         });
@@ -1305,7 +1628,7 @@ $cardGradients = [
             navPanel.classList.toggle('hidden', !navVisible);
           }
           if (questionCol) {
-            questionCol.className = (navVisible ? 'lg:col-span-8' : 'lg:col-span-12') + ' bg-white border border-slate-200 rounded-xl p-4 space-y-4';
+            questionCol.className = (navVisible ? 'lg:col-span-8' : 'lg:col-span-12') + ' bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 sm:p-6 md:p-7 space-y-5';
           }
         }
         applyNavPanelState();
@@ -1323,9 +1646,18 @@ $cardGradients = [
         document.getElementById('cbt2FinishBtn').addEventListener('click', requestFinishConfirm);
         document.getElementById('cbt2FinishCancelBtn').addEventListener('click', closeFinishConfirm);
         document.getElementById('cbt2FinishConfirmBtn').addEventListener('click', function () {
+          var btnConfirm = document.getElementById('cbt2FinishConfirmBtn');
+          if (btnConfirm) {
+            btnConfirm.disabled = true;
+            btnConfirm.textContent = 'Menyimpan...';
+          }
           submitFinishExam('');
         });
         document.getElementById('cbt2GuardClose').addEventListener('click', function () {
+          if (guardBannerTimer) {
+            clearTimeout(guardBannerTimer);
+            guardBannerTimer = null;
+          }
           guardBanner.classList.add('hidden');
           guardBanner.classList.remove('flex');
         });
@@ -1375,15 +1707,21 @@ $cardGradients = [
             }
             remainingSec = Math.max(1, totalDurationSec - elapsedSec);
             examEndMs = Date.now() + (remainingSec * 1000);
-            examArmedAtMs = Date.now() + 800;
+            examArmedAtMs = Date.now() + 1200;
+            if (heroWrap) heroWrap.classList.add('hidden');
             confirmBox.classList.add('hidden');
             runnerBox.classList.remove('hidden');
+            runnerBox.scrollTop = 0;
+            try { window.scrollTo(0, 0); } catch (_) {}
+            attachExamLockListeners();
             renderQuestion();
 
             document.getElementById('cbt2TimerText').textContent = formatClock(remainingSec);
             if (timerHandle) clearInterval(timerHandle);
             timerHandle = setInterval(syncWallClock, 1000);
           }).catch(function (err) {
+            detachExamLockListeners();
+            if (heroWrap) heroWrap.classList.remove('hidden');
             btn.disabled = false;
             btn.textContent = oldText;
             startErr.classList.remove('hidden');
@@ -1400,24 +1738,29 @@ $cardGradients = [
               submitFinishExam('Terdeteksi berpindah ke tab atau browser baru saat ujian berlangsung. Ujian dianggap selesai.');
               return;
             }
-            hiddenAt = Date.now();
+            recordMobileSleepStart();
+          } else if (mobile) {
+            handleMobileResume();
           } else {
-            hiddenAt = null;
             syncWallClock();
-            if (mobile) {
-              apiCall('cbt2_exam_sleep', {
-                id_siswa: siswaId,
-                id_jadwal: jadwalId,
-                hidden_since_ms: null
-              }).catch(function () {});
-            }
           }
         });
 
-        window.addEventListener('focus', function () {
+        function onExamResumeFocus() {
+          if (blurTimer) {
+            clearTimeout(blurTimer);
+            blurTimer = null;
+          }
           if (!started) return;
-          syncWallClock();
-        });
+          if (isMobileDevice() && !document.hidden) {
+            handleMobileResume();
+          } else {
+            syncWallClock();
+          }
+        }
+
+        window.addEventListener('focus', onExamResumeFocus);
+        window.addEventListener('pageshow', onExamResumeFocus);
 
         window.addEventListener('resize', function () {
           if (!started) return;

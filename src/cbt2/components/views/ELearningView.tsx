@@ -63,6 +63,7 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
   const [isResettingNilai, setIsResettingNilai] = useState<boolean>(false);
   const [nilaiVersion, setNilaiVersion] = useState<number>(0);
   const [msg, setMsg] = useState('');
+  const [errMsg, setErrMsg] = useState('');
   const [catatanTingkat, setCatatanTingkat] = useState<string>('');
   const [catatanKelasId, setCatatanKelasId] = useState<string>('');
   const [catatanSiswaId, setCatatanSiswaId] = useState<string>('');
@@ -74,8 +75,15 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
   }>({ scope: 'mapel', id_siswa: '', level: '1', text: '' });
 
   const notify = (m: string) => {
+    setErrMsg('');
     setMsg(m);
     window.setTimeout(() => setMsg((prev) => (prev === m ? '' : prev)), 3000);
+  };
+
+  const notifyError = (m: string) => {
+    setMsg('');
+    setErrMsg(m);
+    window.setTimeout(() => setErrMsg((prev) => (prev === m ? '' : prev)), 4500);
   };
 
   // --- PENGUMUMAN ---
@@ -994,18 +1002,66 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
       ? Number(catatanSiswaId)
       : null;
 
+  const currentSiswaId = Number(session.siswa?.id_siswa || 0);
+  const studentKelasIdSet = new Set<number>();
+  if (isSiswaView && currentSiswaId > 0) {
+    for (const ks of db.kelas_siswa || []) {
+      if (
+        Number(ks.id_siswa) === currentSiswaId &&
+        Number(ks.id_kelas) > 0 &&
+        Number(ks.id_tp) === activeTp &&
+        Number(ks.id_smt) === activeSmt
+      ) {
+        studentKelasIdSet.add(Number(ks.id_kelas));
+      }
+    }
+    if (studentKelasIdSet.size === 0) {
+      for (const ks of db.kelas_siswa || []) {
+        if (Number(ks.id_siswa) === currentSiswaId && Number(ks.id_kelas) > 0) {
+          studentKelasIdSet.add(Number(ks.id_kelas));
+        }
+      }
+    }
+    if (studentKelasIdSet.size === 0) {
+      for (const mk of db.master_kelas || []) {
+        if (Array.isArray(mk.jumlah_siswa) && mk.jumlah_siswa.map(Number).includes(currentSiswaId)) {
+          studentKelasIdSet.add(Number(mk.id_kelas));
+        }
+      }
+    }
+    if (studentKelasIdSet.size === 0 && Number(session.siswa?.id_kelas || 0) > 0) {
+      studentKelasIdSet.add(Number(session.siswa?.id_kelas));
+    }
+  }
+  const studentKelasNames = Array.from(studentKelasIdSet)
+    .map((kid) => db.master_kelas.find((k) => Number(k.id_kelas) === kid)?.nama_kelas)
+    .filter((n): n is string => Boolean(n && n.trim() !== ''));
+
   const filterCatatanRows = <T extends { id_siswa?: number | null; id_kelas?: number | null; type?: number }>(list: T[]) => {
     if (isSiswaView) {
-      return list.filter((c) => c.id_siswa === session.siswa?.id_siswa || c.type === 1);
+      if (currentSiswaId <= 0 || studentKelasIdSet.size === 0) return [];
+      return list.filter((c) => {
+        const noteKelasId = Number(c.id_kelas || 0);
+        const noteSiswaId = Number(c.id_siswa || 0);
+        const noteType = Number(c.type || 0);
+        if (noteKelasId <= 0 || !studentKelasIdSet.has(noteKelasId)) return false;
+        if (noteSiswaId > 0) return noteSiswaId === currentSiswaId;
+        return noteType === 1 || noteSiswaId === 0;
+      });
     }
     if (isCombinedRoute || route === 'kelascatatan' || route === 'walicatatan') {
+      if (!effectiveKelasId || effectiveKelasId <= 0) return [];
       return list.filter((c) => {
+        const noteKelasId = Number(c.id_kelas || 0);
+        const noteSiswaId = Number(c.id_siswa || 0);
+        // Strictly match the selected class; only allow legacy id_kelas===0 rows if student is in this class.
         const matchKelas =
-          Number(c.id_kelas || 0) === effectiveKelasId ||
-          (c.id_siswa ? studentIdSetForKelas.has(Number(c.id_siswa)) : false);
+          noteKelasId > 0
+            ? noteKelasId === effectiveKelasId
+            : noteSiswaId > 0 && studentIdSetForKelas.has(noteSiswaId);
         if (!matchKelas) return false;
         if (effectiveSiswaId !== null) {
-          return Number(c.id_siswa || 0) === effectiveSiswaId;
+          return noteSiswaId === effectiveSiswaId;
         }
         return true;
       });
@@ -1029,15 +1085,19 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
   };
 
   const handleDeleteCatatan = async (scope: 'mapel' | 'wali', idCatatan: number) => {
-    await apiFetch(`/api/kelas/catatan/${scope}/${idCatatan}`, {
-      method: 'DELETE',
-    });
-    await onRefresh();
-    notify('Catatan berhasil dihapus.');
+    try {
+      await apiFetch(`/api/kelas/catatan/${scope}/${idCatatan}`, {
+        method: 'DELETE',
+      });
+      await onRefresh();
+      notify('Catatan berhasil dihapus.');
+    } catch (err) {
+      notifyError(err instanceof Error ? err.message : 'Gagal menghapus catatan.');
+    }
   };
 
   const renderCatatanItems = (
-    items: Array<{ id_catatan?: number; id_siswa?: number | null; level?: string | number; tgl?: string; text?: string }>,
+    items: Array<{ id_catatan?: number; id_kelas?: number | null; id_siswa?: number | null; level?: string | number; tgl?: string; text?: string }>,
     scope: 'mapel' | 'wali',
     accentColor: string,
     emptyText: string
@@ -1053,6 +1113,7 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
       <div className="divide-y divide-slate-100">
         {items.map((c, idx) => {
           const s = c.id_siswa ? db.master_siswa.find((x) => x.id_siswa === c.id_siswa) : null;
+          const k = c.id_kelas ? db.master_kelas.find((x) => Number(x.id_kelas) === Number(c.id_kelas)) : null;
           const lvl = levelLabels[String(c.level || '1')] || levelLabels['1'];
           return (
             <div key={`${scope}-${c.id_catatan ?? idx}`} className="py-2.5 text-xs space-y-1">
@@ -1060,6 +1121,7 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
                 <div className="min-w-0">
                   <div className="font-bold text-slate-900 truncate">
                     {s ? s.nama : 'Seluruh Siswa Kelas'}
+                    {k ? <span className="font-normal text-slate-500"> · {k.nama_kelas}</span> : null}
                   </div>
                   <div className={`text-[11px] font-semibold ${lvl.color}`}>
                     {lvl.label}
@@ -1109,7 +1171,9 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
                 {isWaliScope ? 'Catatan Wali Kelas' : 'Catatan Guru & Wali'}
               </h2>
               <p className="text-xs text-rose-50/90 mt-0.5">
-                Catatan pembinaan, apresiasi, dan arahan belajar dari guru mata pelajaran dan wali kelas.
+                {isSiswaView
+                  ? `Catatan khusus kelas ${studentKelasNames.length > 0 ? studentKelasNames.join(', ') : '-'} — kelas lain tidak dapat membaca catatan ini.`
+                  : 'Catatan dikirim khusus untuk kelas yang dipilih saja; siswa dari kelas lain tidak dapat membacanya.'}
               </p>
             </div>
           </div>
@@ -1124,6 +1188,15 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
         <div className="px-3.5 py-2 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium rounded-xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{msg}</span>
+        </div>
+      )}
+
+      {errMsg && (
+        <div className="px-3.5 py-2 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium rounded-xl flex items-center justify-between gap-2">
+          <span>{errMsg}</span>
+          <button type="button" onClick={() => setErrMsg('')} className="p-0.5 text-rose-600 hover:text-rose-900 cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
@@ -1205,24 +1278,35 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
-                if (!catatanForm.text.trim()) return;
+                if (!effectiveKelasId || !effectiveKelasObj) {
+                  notifyError('Silakan pilih kelas tujuan terlebih dahulu.');
+                  return;
+                }
+                if (!catatanForm.text.trim()) {
+                  notifyError('Isi catatan tidak boleh kosong.');
+                  return;
+                }
                 const targetScope = isCombinedRoute ? catatanForm.scope : (isWaliScope ? 'wali' : 'mapel');
-                await apiFetch('/api/kelas/catatan', {
-                  method: 'POST',
-                  body: JSON.stringify({
-                    scope: targetScope,
-                    id_kelas: effectiveKelasId,
-                    id_mapel: selectedMapel,
-                    id_guru: session.guru?.id_guru || 1,
-                    id_siswa: effectiveSiswaId,
-                    type: effectiveSiswaId ? 2 : 1,
-                    level: catatanForm.level,
-                    text: catatanForm.text.trim(),
-                  }),
-                });
-                setCatatanForm((prev) => ({ ...prev, level: '1', text: '' }));
-                await onRefresh();
-                notify('Catatan berhasil ditambahkan.');
+                try {
+                  await apiFetch('/api/kelas/catatan', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                      scope: targetScope,
+                      id_kelas: effectiveKelasId,
+                      id_mapel: selectedMapel,
+                      id_guru: session.guru?.id_guru || 1,
+                      id_siswa: effectiveSiswaId,
+                      type: effectiveSiswaId ? 2 : 1,
+                      level: catatanForm.level,
+                      text: catatanForm.text.trim(),
+                    }),
+                  });
+                  setCatatanForm((prev) => ({ ...prev, level: '1', text: '' }));
+                  await onRefresh();
+                  notify(`Catatan berhasil dikirim khusus ke kelas ${effectiveKelasObj.nama_kelas}.`);
+                } catch (err) {
+                  notifyError(err instanceof Error ? err.message : 'Gagal mengirim catatan.');
+                }
               }}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 pt-2 border-t border-rose-100"
             >
@@ -1251,8 +1335,8 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
                 required
                 placeholder={
                   effectiveSiswaId !== null
-                    ? `Tulis catatan untuk ${siswaInKelas.find((s) => s.id_siswa === effectiveSiswaId)?.nama || 'siswa'}...`
-                    : `Tulis catatan untuk kelas ${effectiveKelasObj?.nama_kelas || ''}...`
+                    ? `Tulis catatan untuk ${siswaInKelas.find((s) => s.id_siswa === effectiveSiswaId)?.nama || 'siswa'} (${effectiveKelasObj?.nama_kelas || ''})...`
+                    : `Tulis catatan khusus kelas ${effectiveKelasObj?.nama_kelas || ''}...`
                 }
                 value={catatanForm.text}
                 onChange={(e) => setCatatanForm({ ...catatanForm, text: e.target.value })}
@@ -1260,12 +1344,18 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
               />
               <button
                 type="submit"
-                className="lg:col-span-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                disabled={!effectiveKelasObj}
+                className="lg:col-span-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>Kirim</span>
               </button>
             </form>
+            {effectiveKelasObj && (
+              <div className="text-[11px] text-slate-500">
+                Penerima: <strong className="text-slate-700">{effectiveSiswaId !== null ? (siswaInKelas.find((s) => s.id_siswa === effectiveSiswaId)?.nama || 'Siswa terpilih') : 'Seluruh siswa'}</strong> · Kelas <strong className="text-rose-700">{effectiveKelasObj.nama_kelas}</strong> saja (kelas lain tidak dapat membaca).
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -1316,6 +1406,7 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {catatanList.map((c, idx) => {
                   const s = c.id_siswa ? db.master_siswa.find((x) => x.id_siswa === c.id_siswa) : null;
+                  const k = c.id_kelas ? db.master_kelas.find((x) => Number(x.id_kelas) === Number(c.id_kelas)) : null;
                   const bar = ROW_TOP_BARS[idx % ROW_TOP_BARS.length];
                   const lvl = levelLabels[String(c.level || '1')] || levelLabels['1'];
                   return (
@@ -1328,6 +1419,7 @@ export const ELearningView: React.FC<ELearningViewProps> = ({ route, session, db
                         <div className="flex items-center justify-between gap-2 text-slate-500">
                           <span className="font-bold text-slate-900 truncate">
                             {s ? s.nama : 'Seluruh Siswa Kelas'}
+                            {k ? <span className="font-normal text-slate-500"> · {k.nama_kelas}</span> : null}
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <span className="tabular-nums">{c.tgl}</span>

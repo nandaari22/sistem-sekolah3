@@ -176,8 +176,16 @@ function getTimerBadgeClass(sec: number): string {
 const PORTAL_BANNER_SRC = '/src/assets/images/exam_portal_banner_1797768114201.jpg';
 const EXAM_LOCK_CHANNEL_NAME = 'sksd_cbt_exam_lock';
 const EXAM_TAB_PING_KEY = 'sksd_cbt_tab_ping';
-const MOBILE_SCREEN_OFF_GRACE_MS = 120000; // 2 menit
+const EXAM_SLEEP_STORAGE_KEY = 'sksd_cbt_mobile_sleep_at';
 const EXAM_TAB_ID = `cbt_tab_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+
+function formatSleepDurationLabel(sec: number): string {
+  const s = Math.max(1, Math.floor(sec));
+  if (s < 60) return `${s} detik`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem > 0 ? `${m} menit ${rem} detik (${s} detik)` : `${m} menit (${s} detik)`;
+}
 
 function isMobileExamDevice(): boolean {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
@@ -423,14 +431,27 @@ export const StudentPortal: React.FC<Props> = ({
     if (stage !== 'exam') return;
 
     const prevOverflow = document.body.style.overflow;
+    const prevOverscroll = document.documentElement.style.overscrollBehavior;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
+    document.documentElement.classList.add('cbt-exam-locked');
+    document.body.classList.add('cbt-exam-locked');
     finishingRef.current = false;
     examArmedRef.current = false;
     setMobileResumeNotice('');
 
     const isMobile = isMobileExamDevice();
     let hiddenAt: number | null = null;
-    let mobileHideTimer: number | null = null;
+    try {
+      const savedSleep = window.localStorage.getItem(EXAM_SLEEP_STORAGE_KEY);
+      if (savedSleep) {
+        const parsed = Number(savedSleep);
+        if (Number.isFinite(parsed) && parsed > 0) hiddenAt = parsed;
+      }
+      window.localStorage.removeItem(EXAM_SLEEP_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
     let mobileResumeNoticeTimer: number | null = null;
     let blurCheckTimer: number | null = null;
     let blurSecondaryTimer: number | null = null;
@@ -482,6 +503,71 @@ export const StudentPortal: React.FC<Props> = ({
       void finishExamSession(reason);
     };
 
+    const recordMobileSleepStart = () => {
+      if (hiddenAt !== null) return;
+      const now = Date.now();
+      hiddenAt = now;
+      try {
+        window.localStorage.setItem(EXAM_SLEEP_STORAGE_KEY, String(now));
+      } catch {
+        // ignore
+      }
+    };
+
+    const handleMobileResume = () => {
+      if (stageRef.current !== 'exam' || finishingRef.current) return;
+      if (blurCheckTimer !== null) {
+        window.clearTimeout(blurCheckTimer);
+        blurCheckTimer = null;
+      }
+      if (blurSecondaryTimer !== null) {
+        window.clearTimeout(blurSecondaryTimer);
+        blurSecondaryTimer = null;
+      }
+      let sleepStart = hiddenAt;
+      if (sleepStart === null) {
+        try {
+          const saved = window.localStorage.getItem(EXAM_SLEEP_STORAGE_KEY);
+          if (saved) {
+            const parsed = Number(saved);
+            if (Number.isFinite(parsed) && parsed > 0) sleepStart = parsed;
+          }
+        } catch {
+          // ignore
+        }
+      }
+      hiddenAt = null;
+      try {
+        window.localStorage.removeItem(EXAM_SLEEP_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      void requestWakeLock();
+
+      if (sleepStart === null) return;
+      const elapsedMs = Math.max(0, Date.now() - sleepStart);
+      if (elapsedMs >= 800) {
+        const lostSec = Math.max(1, Math.floor(elapsedMs / 1000));
+        const nextRem = Math.max(0, remainingSecRef.current - Math.floor(elapsedMs / 1000));
+        remainingSecRef.current = nextRem;
+        setRemainingSec(nextRem);
+        if (nextRem <= 0) {
+          void finishExamSession('Waktu ujian telah habis.');
+          return;
+        }
+        setMobileResumeNotice(
+          `Layar HP sempat nonaktif/sleep selama ${formatSleepDurationLabel(lostSec)}. Ujian tetap dilanjutkan selama waktu masih tersedia.`
+        );
+        if (mobileResumeNoticeTimer !== null) {
+          window.clearTimeout(mobileResumeNoticeTimer);
+        }
+        mobileResumeNoticeTimer = window.setTimeout(() => {
+          mobileResumeNoticeTimer = null;
+          setMobileResumeNotice('');
+        }, 7000);
+      }
+    };
+
     const handleVisibilityChange = () => {
       if (stageRef.current !== 'exam' || !examArmedRef.current || finishingRef.current) return;
 
@@ -495,65 +581,19 @@ export const StudentPortal: React.FC<Props> = ({
       }
 
       if (document.hidden) {
-        if (hiddenAt === null) {
-          hiddenAt = Date.now();
-        }
-        if (mobileHideTimer !== null) {
-          window.clearTimeout(mobileHideTimer);
-        }
-        mobileHideTimer = window.setTimeout(() => {
-          mobileHideTimer = null;
-          if (document.hidden) {
-            triggerForcedExit(
-              'Anda terdeteksi meninggalkan layar ujian terlalu lama (membuka tab baru, minimize, atau layar mati melebihi batas singkat). Sesi ujian otomatis dianggap selesai.'
-            );
-          }
-        }, MOBILE_SCREEN_OFF_GRACE_MS);
+        recordMobileSleepStart();
       } else {
-        if (mobileHideTimer !== null) {
-          window.clearTimeout(mobileHideTimer);
-          mobileHideTimer = null;
-        }
-        if (blurCheckTimer !== null) {
-          window.clearTimeout(blurCheckTimer);
-          blurCheckTimer = null;
-        }
-        if (blurSecondaryTimer !== null) {
-          window.clearTimeout(blurSecondaryTimer);
-          blurSecondaryTimer = null;
-        }
-        const elapsedMs = hiddenAt !== null ? Date.now() - hiddenAt : 0;
-        hiddenAt = null;
-        void requestWakeLock();
+        handleMobileResume();
+      }
+    };
 
-        if (elapsedMs > MOBILE_SCREEN_OFF_GRACE_MS) {
-          triggerForcedExit(
-            'Anda terdeteksi meninggalkan layar ujian terlalu lama (membuka tab baru atau minimize browser). Sesi ujian otomatis dianggap selesai.'
-          );
-          return;
-        }
-
-        if (elapsedMs > 800) {
-          const lostSec = Math.floor(elapsedMs / 1000);
-          if (lostSec > 0) {
-            const nextRem = Math.max(0, remainingSecRef.current - lostSec);
-            remainingSecRef.current = nextRem;
-            setRemainingSec(nextRem);
-            if (nextRem <= 0) {
-              void finishExamSession('');
-              return;
-            }
-          }
-          setMobileResumeNotice(
-            `Layar HP sempat mati sebentar (${Math.max(1, lostSec)} dtk). Ujian tetap dilanjutkan — dilarang membuka tab baru atau minimize.`
-          );
-          if (mobileResumeNoticeTimer !== null) {
-            window.clearTimeout(mobileResumeNoticeTimer);
-          }
-          mobileResumeNoticeTimer = window.setTimeout(() => {
-            setMobileResumeNotice('');
-          }, 6500);
-        }
+    const handleWindowFocus = () => {
+      if (blurCheckTimer !== null) {
+        window.clearTimeout(blurCheckTimer);
+        blurCheckTimer = null;
+      }
+      if (isMobile && !document.hidden) {
+        handleMobileResume();
       }
     };
 
@@ -562,42 +602,22 @@ export const StudentPortal: React.FC<Props> = ({
       if (blurCheckTimer !== null) window.clearTimeout(blurCheckTimer);
       if (blurSecondaryTimer !== null) window.clearTimeout(blurSecondaryTimer);
 
-      if (!isMobile) {
-        blurCheckTimer = window.setTimeout(() => {
-          blurCheckTimer = null;
-          if (
-            stageRef.current === 'exam' &&
-            examArmedRef.current &&
-            !finishingRef.current &&
-            (!document.hasFocus() || document.hidden)
-          ) {
-            triggerForcedExit(
-              'Anda terdeteksi membuka tab baru, berpindah aplikasi, atau meminimalkan jendela ujian. Sesi ujian otomatis dianggap selesai.'
-            );
-          }
-        }, 350);
-      } else {
-        // Mobile: if browser stays visible without focus (floating window / split screen / tab switcher), force exit
-        blurCheckTimer = window.setTimeout(() => {
-          blurCheckTimer = null;
-          if (document.visibilityState === 'visible' && !document.hasFocus()) {
-            blurSecondaryTimer = window.setTimeout(() => {
-              blurSecondaryTimer = null;
-              if (
-                stageRef.current === 'exam' &&
-                examArmedRef.current &&
-                !finishingRef.current &&
-                document.visibilityState === 'visible' &&
-                !document.hasFocus()
-              ) {
-                triggerForcedExit(
-                  'Anda terdeteksi membuka jendela lain, layar terpisah, atau meminimalkan browser ujian. Sesi ujian otomatis dianggap selesai.'
-                );
-              }
-            }, 1400);
-          }
-        }, 700);
-      }
+      // Mobile sleep/lock-screen/notification shade can trigger blur briefly; split-screen & new tab are guarded separately
+      if (isMobile) return;
+
+      blurCheckTimer = window.setTimeout(() => {
+        blurCheckTimer = null;
+        if (
+          stageRef.current === 'exam' &&
+          examArmedRef.current &&
+          !finishingRef.current &&
+          (!document.hasFocus() || document.hidden)
+        ) {
+          triggerForcedExit(
+            'Anda terdeteksi membuka tab baru, berpindah aplikasi, atau meminimalkan jendela ujian. Sesi ujian otomatis dianggap selesai.'
+          );
+        }
+      }, 350);
     };
 
     const handleWindowResize = () => {
@@ -610,15 +630,19 @@ export const StudentPortal: React.FC<Props> = ({
         }
         return;
       }
+      const vw = window.visualViewport?.width || window.innerWidth;
+      const vh = window.visualViewport?.height || window.innerHeight;
+      if (initialViewport.w > 0 && vw < initialViewport.w * 0.72) {
+        triggerForcedExit(
+          'Terdeteksi membuat layar HP menjadi 2 (split-screen) saat ujian berlangsung. Sesi ujian otomatis dianggap selesai.'
+        );
+        return;
+      }
       const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
       if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-      if (
-        initialViewport.w > 0 &&
-        initialViewport.h > 0 &&
-        (window.innerWidth < initialViewport.w * 0.72 || window.innerHeight < initialViewport.h * 0.55)
-      ) {
+      if (initialViewport.h > 0 && vh < initialViewport.h * 0.55) {
         triggerForcedExit(
-          'Anda terdeteksi meminimalkan atau membagi layar browser ujian (split-screen / minimize). Sesi ujian otomatis dianggap selesai.'
+          'Terdeteksi membuat layar HP menjadi 2 (split-screen) saat ujian berlangsung. Sesi ujian otomatis dianggap selesai.'
         );
       }
     };
@@ -673,6 +697,12 @@ export const StudentPortal: React.FC<Props> = ({
     };
 
     const handlePageHide = (e: PageTransitionEvent) => {
+      if (isMobile) {
+        if (stageRef.current === 'exam' && !finishingRef.current && examArmedRef.current) {
+          recordMobileSleepStart();
+        }
+        return;
+      }
       if (e.persisted || stageRef.current !== 'exam' || finishingRef.current) return;
       const activeStu = studentRef.current;
       const activeEx = activeExamRef.current;
@@ -720,7 +750,10 @@ export const StudentPortal: React.FC<Props> = ({
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('blur', handleWindowBlur);
+    window.addEventListener('focus', handleWindowFocus);
+    window.addEventListener('pageshow', handleWindowFocus);
     window.addEventListener('resize', handleWindowResize);
+    window.visualViewport?.addEventListener('resize', handleWindowResize);
     window.addEventListener('storage', handleStoragePing);
     window.addEventListener('popstate', handlePopState);
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -730,10 +763,14 @@ export const StudentPortal: React.FC<Props> = ({
 
     return () => {
       window.clearTimeout(armTimer);
-      if (mobileHideTimer !== null) window.clearTimeout(mobileHideTimer);
       if (mobileResumeNoticeTimer !== null) window.clearTimeout(mobileResumeNoticeTimer);
       if (blurCheckTimer !== null) window.clearTimeout(blurCheckTimer);
       if (blurSecondaryTimer !== null) window.clearTimeout(blurSecondaryTimer);
+      try {
+        window.localStorage.removeItem(EXAM_SLEEP_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
       releaseWakeLock();
       if (lockChannel) {
         try {
@@ -743,9 +780,15 @@ export const StudentPortal: React.FC<Props> = ({
         }
       }
       document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overscrollBehavior = prevOverscroll;
+      document.documentElement.classList.remove('cbt-exam-locked');
+      document.body.classList.remove('cbt-exam-locked');
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('blur', handleWindowBlur);
+      window.removeEventListener('focus', handleWindowFocus);
+      window.removeEventListener('pageshow', handleWindowFocus);
       window.removeEventListener('resize', handleWindowResize);
+      window.visualViewport?.removeEventListener('resize', handleWindowResize);
       window.removeEventListener('storage', handleStoragePing);
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('beforeunload', handleBeforeUnload);
@@ -1469,7 +1512,7 @@ export const StudentPortal: React.FC<Props> = ({
                   <span className="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                     <Lock className="w-3.5 h-3.5" />
                   </span>
-                  Ujian dibuka dan terkunci. Membuka tab baru atau minimize dianggap selesai (layar HP mati sebentar tetap dapat dilanjutkan)
+                  Setelah ujian dimulai, ujian otomatis dianggap selesai jika pindah tab/browser baru atau membuka layar HP terbagi 2 (split-screen). Layar HP sleep/nonaktif tidak akan menutup soal selama waktu ujian masih tersedia.
                 </span>
                 <button
                   type="submit"
@@ -1663,17 +1706,17 @@ export const StudentPortal: React.FC<Props> = ({
     );
   }
 
-  // STAGE 2: ACTIVE EXAM (Full tampilan berwarna & terkunci via portal agar bebas dari menu/sidebar)
+  // STAGE 2: ACTIVE EXAM (Layar terkunci rapi dengan jarak nyaman, tanpa mode fullscreen browser)
   const examOverlay = (
-    <div className="fixed inset-0 z-[120] bg-gradient-to-br from-sky-50 via-indigo-50/50 to-emerald-50/50 overflow-y-auto select-none">
-      <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-4">
+    <div className="fixed inset-0 z-[120] min-h-[100dvh] bg-slate-100 overflow-y-auto overscroll-none select-none">
+      <div className="max-w-5xl mx-auto p-4 sm:p-6 md:p-8 lg:p-10 space-y-4 sm:space-y-5">
         {/* Lock Mode Security Bar */}
         <div className="bg-gradient-to-r from-indigo-950 via-slate-900 to-teal-950 text-slate-100 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">
           <div className="flex items-center gap-2 min-w-0">
             <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="font-semibold text-amber-300 whitespace-nowrap">Mode Ujian Terkunci</span>
             <span className="text-slate-300 hidden sm:inline truncate">
-              &middot; Membuka tab baru atau minimize dianggap selesai (layar HP mati sebentar tetap dilanjutkan).
+              &middot; Jangan pindah tab/browser atau split-screen HP. Sleep HP tidak menutup soal.
             </span>
           </div>
         </div>

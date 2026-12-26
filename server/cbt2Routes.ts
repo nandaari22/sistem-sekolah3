@@ -1131,6 +1131,62 @@ function resolveSessionSiswaId(meta: { userId: number; role: RoleName }, request
   return siswa ? siswa.id_siswa : null;
 }
 
+function resolveSiswaKelasIds(db: Cbt2Database, siswaId: number | null): Set<number> {
+  const result = new Set<number>();
+  if (!siswaId || siswaId <= 0) return result;
+  const activeTp = db.master_tp.find((t) => t.active === 1)?.id_tp ?? 0;
+  const activeSmt = db.master_smt.find((s) => s.active === 1)?.id_smt ?? 0;
+
+  for (const ks of db.kelas_siswa || []) {
+    if (
+      Number(ks.id_siswa) === siswaId &&
+      Number(ks.id_kelas) > 0 &&
+      (activeTp === 0 || Number(ks.id_tp) === activeTp) &&
+      (activeSmt === 0 || Number(ks.id_smt) === activeSmt)
+    ) {
+      result.add(Number(ks.id_kelas));
+    }
+  }
+  if (result.size === 0) {
+    for (const ks of db.kelas_siswa || []) {
+      if (Number(ks.id_siswa) === siswaId && Number(ks.id_kelas) > 0) {
+        result.add(Number(ks.id_kelas));
+      }
+    }
+  }
+  if (result.size === 0) {
+    for (const mk of db.master_kelas || []) {
+      if (Array.isArray(mk.jumlah_siswa) && mk.jumlah_siswa.map(Number).includes(siswaId)) {
+        result.add(Number(mk.id_kelas));
+      }
+    }
+  }
+  return result;
+}
+
+function filterCatatanForStudent<T extends { id_kelas?: number | null; id_siswa?: number | null; type?: number }>(
+  db: Cbt2Database,
+  rows: T[] | undefined,
+  siswaId: number | null
+): T[] {
+  if (!Array.isArray(rows) || !siswaId || siswaId <= 0) return [];
+  const kelasIds = resolveSiswaKelasIds(db, siswaId);
+  if (kelasIds.size === 0) return [];
+  return rows.filter((c) => {
+    const noteKelasId = Number(c.id_kelas || 0);
+    const noteSiswaId = Number(c.id_siswa || 0);
+    const noteType = Number(c.type || 0);
+    // Strict class isolation: note must belong to the student's class (other classes cannot read).
+    if (noteKelasId <= 0 || !kelasIds.has(noteKelasId)) {
+      return false;
+    }
+    if (noteSiswaId > 0) {
+      return noteSiswaId === siswaId;
+    }
+    return noteType === 1 || noteSiswaId === 0;
+  });
+}
+
 function autoFinishDurasi(db: Cbt2Database, durasi: CbtDurasiSiswa, reason: string) {
   durasi.status = 2;
   durasi.selesai = nowTimestamp();
@@ -1460,8 +1516,16 @@ export function registerCbt2Routes(
 
     // Strip password hashes before sending to client
     const safeUsers = db.users.map(({ password_hash: _p, ...u }) => u);
+    const isStudentSession = meta.role === 'siswa';
+    const sessionSiswaId = isStudentSession ? resolveSessionSiswaId(meta, 0) : null;
     return res.json({
       ...db,
+      ...(isStudentSession
+        ? {
+            kelas_catatan_mapel: filterCatatanForStudent(db, db.kelas_catatan_mapel, sessionSiswaId),
+            kelas_catatan_wali: filterCatatanForStudent(db, db.kelas_catatan_wali, sessionSiswaId),
+          }
+        : {}),
       ...(homeroomTeachersList !== undefined ? { homeroom_teachers: homeroomTeachersList } : {}),
       users: safeUsers,
     });
@@ -2417,38 +2481,59 @@ export function registerCbt2Routes(
     const meta = getClientSession(req);
     if (!meta || meta.role === 'siswa') return res.status(403).json({ error: 'Forbidden' });
     const db = getDb();
-    const b = req.body;
+    const b = req.body || {};
+    const targetKelasId = Number(b.id_kelas || 0);
+    const targetKelas = db.master_kelas.find((k) => Number(k.id_kelas) === targetKelasId);
+    if (!targetKelas || targetKelasId <= 0) {
+      return res.status(400).json({ error: 'Kelas tujuan wajib dipilih dengan benar.' });
+    }
+    const text = String(b.text || '').trim();
+    if (!text) {
+      return res.status(400).json({ error: 'Isi catatan tidak boleh kosong.' });
+    }
+    const requestedSiswaId = b.id_siswa ? Number(b.id_siswa) : 0;
+    let targetSiswaId: number | null = null;
+    if (requestedSiswaId > 0) {
+      const siswaKelasIds = resolveSiswaKelasIds(db, requestedSiswaId);
+      if (!siswaKelasIds.has(targetKelasId)) {
+        return res.status(400).json({ error: 'Siswa yang dipilih tidak terdaftar di kelas tujuan tersebut.' });
+      }
+      targetSiswaId = requestedSiswaId;
+    }
+    const noteType = targetSiswaId ? 2 : 1;
+    const rawLevel = String(b.level ?? '1');
+    const level = ['1', '2', '3', '4'].includes(rawLevel) ? rawLevel : '1';
     const activeTp = db.master_tp.find((t) => t.active === 1)?.id_tp ?? 3;
     const activeSmt = db.master_smt.find((s) => s.active === 1)?.id_smt ?? 1;
     if (b.scope === 'wali') {
       db.kelas_catatan_wali.unshift({
         id_catatan: nextId(db.kelas_catatan_wali, 'id_catatan'),
         id_tp: activeTp, id_smt: activeSmt,
-        type: Number(b.type ?? 2),
-        level: String(b.level ?? '1'),
+        type: noteType,
+        level,
         tgl: nowTimestamp(),
-        id_siswa: b.id_siswa ? Number(b.id_siswa) : null,
-        id_kelas: Number(b.id_kelas),
-        text: b.text,
+        id_siswa: targetSiswaId,
+        id_kelas: targetKelasId,
+        text,
         readed: '0', reading: [], jml: 0,
       });
     } else {
       db.kelas_catatan_mapel.unshift({
         id_catatan: nextId(db.kelas_catatan_mapel, 'id_catatan'),
         id_tp: activeTp, id_smt: activeSmt,
-        type: Number(b.type ?? 2),
-        id_siswa: b.id_siswa ? Number(b.id_siswa) : null,
+        type: noteType,
+        id_siswa: targetSiswaId,
         id_mapel: Number(b.id_mapel ?? 8),
-        id_kelas: Number(b.id_kelas),
+        id_kelas: targetKelasId,
         id_guru: Number(b.id_guru ?? 1),
-        level: String(b.level ?? '1'),
+        level,
         tgl: nowTimestamp(),
-        text: b.text,
+        text,
         readed: '0', reading: [], jml: 0,
       });
     }
     saveDb();
-    res.json({ kelas_catatan_mapel: db.kelas_catatan_mapel, kelas_catatan_wali: db.kelas_catatan_wali });
+    res.json({ ok: true, kelas_catatan_mapel: db.kelas_catatan_mapel, kelas_catatan_wali: db.kelas_catatan_wali });
   });
 
   app.delete('/api/cbt2/kelas/catatan/:scope/:id', (req, res) => {

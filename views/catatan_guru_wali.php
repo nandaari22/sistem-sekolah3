@@ -121,7 +121,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $cgwIsStaff) {
         $activeTpId = (int)($cgwActiveTp['id_tp'] ?? 3);
         $activeSmtId = (int)($cgwActiveSmt['id_smt'] ?? 1);
 
-        if ($text !== '') {
+        $rawPostSiswa = trim((string)($_POST['id_siswa'] ?? ''));
+        $invalidPostSiswa = false;
+        if ($rawPostSiswa !== '') {
+            $postSiswaInt = (int)$rawPostSiswa;
+            if ($postSiswaInt <= 0 || !isset($cgwStudentIdSet[$postSiswaInt])) {
+                $invalidPostSiswa = true;
+            }
+        }
+
+        if ($cgwSelectedKelasObj === null || $cgwSelectedKelasId <= 0) {
+            $cgwFlashMsg = 'Kelas tujuan wajib dipilih dengan benar.';
+            $cgwFlashType = 'error';
+        } elseif ($invalidPostSiswa) {
+            $cgwFlashMsg = 'Siswa yang dipilih tidak terdaftar di kelas tujuan tersebut.';
+            $cgwFlashType = 'error';
+        } elseif ($text !== '') {
             if ($scope === 'wali') {
                 if (!isset($cbt2Db['kelas_catatan_wali']) || !is_array($cbt2Db['kelas_catatan_wali'])) {
                     $cbt2Db['kelas_catatan_wali'] = [];
@@ -162,7 +177,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $cgwIsStaff) {
                 ]);
             }
             cbt2SaveDb($cbt2Db);
-            $cgwFlashMsg = 'Catatan berhasil ditambahkan.';
+            $cgwFlashMsg = 'Catatan berhasil dikirim khusus ke kelas ' . (string)($cgwSelectedKelasObj['nama_kelas'] ?? '') . '.';
             $cgwFlashType = 'success';
         } else {
             $cgwFlashMsg = 'Isi catatan tidak boleh kosong.';
@@ -184,16 +199,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $cgwIsStaff) {
     }
 }
 
-$filterCatatan = static function (array $rows) use ($cgwIsSiswa, $cgwCurrentSiswaId, $cgwSelectedKelasId, $cgwSelectedSiswaId, $cgwStudentIdSet): array {
+$cgwKelasMap = cbt2IndexBy($cgwAllKelas, 'id_kelas');
+$cgwStudentKelasSet = $cgwIsSiswa ? cbt2ResolveStudentClassIdSet($cbt2Db, $cgwCurrentSiswa, $user) : [];
+$cgwStudentKelasNames = [];
+foreach (array_keys($cgwStudentKelasSet) as $kid) {
+    if (isset($cgwKelasMap[(string)$kid])) {
+        $cgwStudentKelasNames[] = (string)($cgwKelasMap[(string)$kid]['nama_kelas'] ?? '');
+    }
+}
+$cgwStudentKelasNames = array_values(array_filter($cgwStudentKelasNames, static fn (string $n): bool => trim($n) !== ''));
+
+$filterCatatan = static function (array $rows) use ($cbt2Db, $cgwCurrentSiswa, $user, $cgwIsSiswa, $cgwSelectedKelasId, $cgwSelectedSiswaId, $cgwStudentIdSet): array {
     $clean = array_values($rows);
     if ($cgwIsSiswa) {
-        return array_values(array_filter($clean, static function (array $c) use ($cgwCurrentSiswaId): bool {
-            return (int)($c['id_siswa'] ?? 0) === $cgwCurrentSiswaId || (int)($c['type'] ?? 0) === 1;
-        }));
+        return cbt2FilterCatatanForStudent($cbt2Db, $clean, $cgwCurrentSiswa, $user);
+    }
+    if ($cgwSelectedKelasId <= 0) {
+        return [];
     }
     return array_values(array_filter($clean, static function (array $c) use ($cgwSelectedKelasId, $cgwSelectedSiswaId, $cgwStudentIdSet): bool {
+        $cid = (int)($c['id_kelas'] ?? 0);
         $sid = (int)($c['id_siswa'] ?? 0);
-        $matchKelas = (int)($c['id_kelas'] ?? 0) === $cgwSelectedKelasId || ($sid > 0 && isset($cgwStudentIdSet[$sid]));
+        $matchKelas = $cid > 0
+            ? $cid === $cgwSelectedKelasId
+            : ($sid > 0 && isset($cgwStudentIdSet[$sid]));
         if (!$matchKelas) {
             return false;
         }
@@ -260,10 +289,13 @@ $rightStat = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
 <div class="space-y-3">
   <?= cbt2RenderHero(
       'Catatan Guru & Wali',
-      'Catatan pembinaan, apresiasi, dan arahan belajar dari guru mata pelajaran dan wali kelas.',
+      $cgwIsSiswa
+          ? ('Catatan khusus kelas ' . (count($cgwStudentKelasNames) > 0 ? implode(', ', $cgwStudentKelasNames) : '-') . ' — kelas lain tidak dapat membaca catatan ini.')
+          : 'Catatan dikirim khusus untuk kelas yang dipilih saja; siswa dari kelas lain tidak dapat membacanya.',
       ($cgwIsSiswa ? 'Portal Siswa' : 'Pembinaan Peserta Didik') . ' · Catatan',
       'from-rose-600 via-pink-600 to-fuchsia-600',
-      $rightStat
+      $rightStat,
+      'message-square'
   ) ?>
 
   <?= cbt2RenderFlash($cgwFlashMsg, $cgwFlashType) ?>
@@ -324,12 +356,17 @@ $rightStat = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
             <option value="3">Peringatan</option>
             <option value="4">Prestasi / Apresiasi</option>
           </select>
-          <input type="text" name="text" required placeholder="<?= e($cgwSelectedSiswaName !== '' ? ('Tulis catatan untuk ' . $cgwSelectedSiswaName . '...') : ('Tulis catatan untuk kelas ' . $cgwSelectedKelasName . '...')) ?>" class="lg:col-span-6 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
-          <button type="submit" class="lg:col-span-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer">
+          <input type="text" name="text" required placeholder="<?= e($cgwSelectedSiswaName !== '' ? ('Tulis catatan untuk ' . $cgwSelectedSiswaName . ' (' . $cgwSelectedKelasName . ')...') : ('Tulis catatan khusus kelas ' . $cgwSelectedKelasName . '...')) ?>" class="lg:col-span-6 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg">
+          <button type="submit" <?= $cgwSelectedKelasObj === null ? 'disabled' : '' ?> class="lg:col-span-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-700 hover:to-pink-700 disabled:opacity-50 text-white text-xs font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span>Kirim</span>
           </button>
         </form>
+        <?php if ($cgwSelectedKelasObj !== null): ?>
+          <div class="text-[11px] text-slate-500">
+            Penerima: <strong class="text-slate-700"><?= e($cgwSelectedSiswaName !== '' ? $cgwSelectedSiswaName : 'Seluruh siswa') ?></strong> · Kelas <strong class="text-rose-700"><?= e($cgwSelectedKelasName) ?></strong> saja (kelas lain tidak dapat membaca).
+          </div>
+        <?php endif; ?>
       </div>
     </section>
   <?php endif; ?>
@@ -343,19 +380,23 @@ $rightStat = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
           <span class="text-xs font-bold text-rose-600 tabular-nums"><?= count($catMapel) ?> catatan</span>
         </div>
         <?php if (count($catMapel) === 0): ?>
-          <?= cbt2RenderEmptyState('Belum ada catatan mapel', 'Belum ada catatan dari guru mata pelajaran.', 'message-square') ?>
+          <div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-200 bg-slate-50/50 rounded-xl">
+            Belum ada catatan dari guru mata pelajaran.
+          </div>
         <?php else: ?>
           <div class="divide-y divide-slate-100">
             <?php foreach ($catMapel as $c):
               $sid = (string)($c['id_siswa'] ?? '');
+              $kid = (string)($c['id_kelas'] ?? '');
               $sName = $sid !== '' && isset($cgwSiswaMap[$sid]) ? (string)($cgwSiswaMap[$sid]['nama'] ?? 'Seluruh Siswa Kelas') : 'Seluruh Siswa Kelas';
+              $kName = $kid !== '' && isset($cgwKelasMap[$kid]) ? (string)($cgwKelasMap[$kid]['nama_kelas'] ?? '') : '';
               $lvl = $levelMeta[(string)($c['level'] ?? '1')] ?? $levelMeta['1'];
               $cid = (int)($c['id_catatan'] ?? 0);
             ?>
               <div class="py-2.5 text-xs space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate"><?= e($sName) ?></div>
+                    <div class="font-bold text-slate-900 truncate"><?= e($sName) ?><?php if ($kName !== ''): ?> <span class="font-normal text-slate-500">· <?= e($kName) ?></span><?php endif; ?></div>
                     <div class="text-[11px] font-semibold <?= e($lvl['color']) ?>"><?= e($lvl['label']) ?></div>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">
@@ -391,19 +432,23 @@ $rightStat = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
           <span class="text-xs font-bold text-indigo-600 tabular-nums"><?= count($catWali) ?> catatan</span>
         </div>
         <?php if (count($catWali) === 0): ?>
-          <?= cbt2RenderEmptyState('Belum ada catatan wali', 'Belum ada catatan dari wali kelas.', 'heart-handshake') ?>
+          <div class="py-6 text-center text-xs text-slate-500 border border-dashed border-slate-200 bg-slate-50/50 rounded-xl">
+            Belum ada catatan dari wali kelas.
+          </div>
         <?php else: ?>
           <div class="divide-y divide-slate-100">
             <?php foreach ($catWali as $c):
               $sid = (string)($c['id_siswa'] ?? '');
+              $kid = (string)($c['id_kelas'] ?? '');
               $sName = $sid !== '' && isset($cgwSiswaMap[$sid]) ? (string)($cgwSiswaMap[$sid]['nama'] ?? 'Seluruh Siswa Kelas') : 'Seluruh Siswa Kelas';
+              $kName = $kid !== '' && isset($cgwKelasMap[$kid]) ? (string)($cgwKelasMap[$kid]['nama_kelas'] ?? '') : '';
               $lvl = $levelMeta[(string)($c['level'] ?? '1')] ?? $levelMeta['1'];
               $cid = (int)($c['id_catatan'] ?? 0);
             ?>
               <div class="py-2.5 text-xs space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate"><?= e($sName) ?></div>
+                    <div class="font-bold text-slate-900 truncate"><?= e($sName) ?><?php if ($kName !== ''): ?> <span class="font-normal text-slate-500">· <?= e($kName) ?></span><?php endif; ?></div>
                     <div class="text-[11px] font-semibold <?= e($lvl['color']) ?>"><?= e($lvl['label']) ?></div>
                   </div>
                   <div class="flex items-center gap-2 shrink-0">

@@ -1704,6 +1704,99 @@ if (!function_exists('cbt2StorePath')) {
         return trim((string)($user['classId'] ?? ''));
     }
 
+    /**
+     * Kembalikan peta [id_kelas => true] milik siswa secara ketat (fail-closed jika tidak ditemukan).
+     * @return array<int, bool>
+     */
+    function cbt2ResolveStudentClassIdSet(array $db, ?array $siswa, array $user): array
+    {
+        $result = [];
+        $idSiswa = $siswa !== null ? (int)($siswa['id_siswa'] ?? 0) : 0;
+        if ($idSiswa <= 0) {
+            return $result;
+        }
+        $activeTp = cbt2ActiveTp($db);
+        $activeSmt = cbt2ActiveSmt($db);
+        $tpId = (int)($activeTp['id_tp'] ?? 0);
+        $smtId = (int)($activeSmt['id_smt'] ?? 0);
+
+        foreach (($db['kelas_siswa'] ?? []) as $ks) {
+            if (
+                (int)($ks['id_siswa'] ?? 0) === $idSiswa
+                && (int)($ks['id_kelas'] ?? 0) > 0
+                && ($tpId === 0 || (int)($ks['id_tp'] ?? 0) === $tpId)
+                && ($smtId === 0 || (int)($ks['id_smt'] ?? 0) === $smtId)
+            ) {
+                $result[(int)$ks['id_kelas']] = true;
+            }
+        }
+        if (count($result) === 0) {
+            foreach (($db['kelas_siswa'] ?? []) as $ks) {
+                if ((int)($ks['id_siswa'] ?? 0) === $idSiswa && (int)($ks['id_kelas'] ?? 0) > 0) {
+                    $result[(int)$ks['id_kelas']] = true;
+                }
+            }
+        }
+        if (count($result) === 0) {
+            foreach (($db['master_kelas'] ?? []) as $mk) {
+                $kid = (int)($mk['id_kelas'] ?? 0);
+                if ($kid <= 0 || !is_array($mk['jumlah_siswa'] ?? null)) {
+                    continue;
+                }
+                foreach ($mk['jumlah_siswa'] as $sid) {
+                    if ((int)$sid === $idSiswa) {
+                        $result[$kid] = true;
+                        break;
+                    }
+                }
+            }
+        }
+        if (count($result) === 0) {
+            $fallback = trim((string)($user['classId'] ?? ''));
+            if ($fallback !== '' && ctype_digit($fallback)) {
+                $kid = (int)$fallback;
+                foreach (($db['master_kelas'] ?? []) as $mk) {
+                    if ((int)($mk['id_kelas'] ?? 0) === $kid) {
+                        $result[$kid] = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return $result;
+    }
+
+    /**
+     * Filter Catatan Guru/Wali secara ketat khusus untuk kelas siswa yang login.
+     * Kelas lain tidak akan pernah dapat membaca catatan kelas berbeda.
+     */
+    function cbt2FilterCatatanForStudent(array $db, array $rows, ?array $siswa, array $user): array
+    {
+        $idSiswa = $siswa !== null ? (int)($siswa['id_siswa'] ?? 0) : 0;
+        if ($idSiswa <= 0) {
+            return [];
+        }
+        $kelasSet = cbt2ResolveStudentClassIdSet($db, $siswa, $user);
+        if (count($kelasSet) === 0) {
+            return [];
+        }
+        return array_values(array_filter(
+            $rows,
+            static function (array $c) use ($idSiswa, $kelasSet): bool {
+                $noteKelasId = (int)($c['id_kelas'] ?? 0);
+                $noteSiswaId = (int)($c['id_siswa'] ?? 0);
+                $noteType = (int)($c['type'] ?? 0);
+                if ($noteKelasId <= 0 || !isset($kelasSet[$noteKelasId])) {
+                    return false;
+                }
+                if ($noteSiswaId > 0) {
+                    return $noteSiswaId === $idSiswa;
+                }
+                return $noteType === 1 || $noteSiswaId === 0;
+            }
+        ));
+    }
+
     function cbt2GenerateToken(int $len = 6): string
     {
         $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1876,7 +1969,7 @@ if (!function_exists('cbt2StorePath')) {
             'siswa-tugas'       => ['title' => 'Tugas Siswa', 'group' => 'Portal Siswa', 'desc' => 'Daftar tugas dan status pengumpulan tugas Anda.'],
             'siswa-nilai'       => ['title' => 'Nilai & Hasil', 'group' => 'Portal Siswa', 'desc' => 'Riwayat nilai ujian CBT 2 dan evaluasi hasil belajar.'],
             'siswa-absensi'     => ['title' => 'Kehadiran', 'group' => 'Portal Siswa', 'desc' => 'Rekap kehadiran peserta didik dari sistem sekolah.'],
-            'siswa-catatan'     => ['title' => 'Catatan Guru & Wali', 'group' => 'Portal Siswa', 'desc' => 'Catatan perkembangan dari guru mata pelajaran dan wali kelas.'],
+            'siswa-catatan'     => ['title' => 'Catatan Guru & Wali', 'group' => 'Portal Siswa', 'desc' => 'Catatan khusus kelas Anda dari guru mata pelajaran dan wali kelas.'],
             'kelasmateri'       => ['title' => 'Materi E-Learning', 'group' => 'Data E-Learning', 'desc' => 'Kelola dan pantau materi pembelajaran daring untuk siswa.'],
             'kelastugas'        => ['title' => 'Tugas E-Learning', 'group' => 'Data E-Learning', 'desc' => 'Kelola penugasan siswa dan batas waktu pengumpulan.'],
             'kelasmaterijadwal' => ['title' => 'Jadwal Materi/Tugas', 'group' => 'Data E-Learning', 'desc' => 'Penjadwalan distribusi materi dan tugas ke kelas tujuan.'],

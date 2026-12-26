@@ -490,7 +490,7 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
             <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
               <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             </span>
-            Ujian dibuka dan terkunci. Membuka tab baru atau minimize dianggap selesai (layar HP mati sebentar tetap dapat dilanjutkan)
+            Setelah ujian dimulai, ujian otomatis dianggap selesai jika pindah tab/browser baru atau membuka layar HP terbagi 2 (split-screen). Layar HP sleep/nonaktif tidak akan menutup soal selama waktu ujian masih tersedia.
           </span>
           <button id="cbtStartBtn" class="bg-gradient-to-r from-indigo-600 via-sky-600 to-teal-500 hover:from-indigo-700 hover:via-sky-700 hover:to-teal-600 text-white font-bold text-sm px-6 py-2.5 rounded-xl transition-all cursor-pointer disabled:opacity-60 ml-auto shadow-sm whitespace-nowrap shrink-0">
             <?= $st === '1' ? 'Lanjutkan Ujian' : 'Mulai Ujian' ?>
@@ -578,8 +578,16 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
 
   const EXAM_LOCK_CHANNEL_NAME = 'sksd_cbt_exam_lock';
   const EXAM_TAB_PING_KEY = 'sksd_cbt_tab_ping';
-  const MOBILE_SCREEN_OFF_GRACE_MS = 120000; // 2 menit
+  const EXAM_SLEEP_STORAGE_KEY = 'sksd_cbt_mobile_sleep_at';
   const EXAM_TAB_ID = 'cbt_tab_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+
+  function formatSleepDurationLabel(sec) {
+    const s = Math.max(1, Math.floor(sec));
+    if (s < 60) return s + ' detik';
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return rem > 0 ? (m + ' menit ' + rem + ' detik (' + s + ' detik)') : (m + ' menit (' + s + ' detik)');
+  }
 
   const examState = {
     exam: null,
@@ -594,7 +602,6 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     hiddenAt: null,
     mobileNotice: '',
     mobileNoticeTimer: null,
-    mobileHideTimer: null,
     blurCheckTimer: null,
     blurSecondaryTimer: null,
     armTimer: null,
@@ -603,7 +610,8 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     listenersAttached: false,
     isMobileDevice: false,
     initialViewport: { w: 0, h: 0 },
-    prevOverflow: ''
+    prevOverflow: '',
+    prevOverscroll: ''
   };
   let examTimerId = null;
 
@@ -693,7 +701,7 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
         examState.mobileNotice = '';
         const b = document.getElementById('cbtMobileResumeBanner');
         if (b) b.classList.add('hidden');
-      }, 6500);
+      }, 7000);
     }
   }
 
@@ -717,6 +725,53 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     void submitFinishExam(reason);
   }
 
+  function recordMobileSleepStartPhp() {
+    if (examState.hiddenAt) return;
+    const now = Date.now();
+    examState.hiddenAt = now;
+    try { localStorage.setItem(EXAM_SLEEP_STORAGE_KEY, String(now)); } catch (_) {}
+  }
+
+  function handleMobileResumePhp() {
+    if (!examState.isExamActive || examState.finishing) return;
+    if (examState.blurCheckTimer) {
+      clearTimeout(examState.blurCheckTimer);
+      examState.blurCheckTimer = null;
+    }
+    if (examState.blurSecondaryTimer) {
+      clearTimeout(examState.blurSecondaryTimer);
+      examState.blurSecondaryTimer = null;
+    }
+    let sleepStart = examState.hiddenAt;
+    if (!sleepStart) {
+      try {
+        const saved = localStorage.getItem(EXAM_SLEEP_STORAGE_KEY);
+        if (saved) {
+          const parsed = Number(saved);
+          if (Number.isFinite(parsed) && parsed > 0) sleepStart = parsed;
+        }
+      } catch (_) {}
+    }
+    examState.hiddenAt = null;
+    try { localStorage.removeItem(EXAM_SLEEP_STORAGE_KEY); } catch (_) {}
+    void requestExamWakeLockPhp();
+
+    if (!sleepStart) return;
+    const elapsedMs = Math.max(0, Date.now() - sleepStart);
+    if (elapsedMs >= 800) {
+      const lostSec = Math.floor(elapsedMs / 1000);
+      if (lostSec > 0) {
+        examState.remainingSec = Math.max(0, (examState.remainingSec || 0) - lostSec);
+        syncExamTimerDom();
+        if (examState.remainingSec <= 0) {
+          void submitFinishExam('Waktu ujian telah habis.');
+          return;
+        }
+      }
+      showMobileResumeBannerPhp('Layar HP sempat nonaktif/sleep selama ' + formatSleepDurationLabel(Math.max(1, lostSec)) + '. Ujian tetap dilanjutkan selama waktu masih tersedia.');
+    }
+  }
+
   function onExamVisibilityChange() {
     if (!examState.isExamActive || !examState.armed || examState.finishing) return;
 
@@ -728,50 +783,19 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     }
 
     if (document.hidden) {
-      if (!examState.hiddenAt) {
-        examState.hiddenAt = Date.now();
-      }
-      if (examState.mobileHideTimer) clearTimeout(examState.mobileHideTimer);
-      examState.mobileHideTimer = setTimeout(() => {
-        examState.mobileHideTimer = null;
-        if (document.hidden) {
-          triggerForcedExitPhp('Anda terdeteksi meninggalkan layar ujian terlalu lama (membuka tab baru, minimize, atau layar mati melebihi batas singkat). Sesi ujian otomatis dianggap selesai.');
-        }
-      }, MOBILE_SCREEN_OFF_GRACE_MS);
+      recordMobileSleepStartPhp();
     } else {
-      if (examState.mobileHideTimer) {
-        clearTimeout(examState.mobileHideTimer);
-        examState.mobileHideTimer = null;
-      }
-      if (examState.blurCheckTimer) {
-        clearTimeout(examState.blurCheckTimer);
-        examState.blurCheckTimer = null;
-      }
-      if (examState.blurSecondaryTimer) {
-        clearTimeout(examState.blurSecondaryTimer);
-        examState.blurSecondaryTimer = null;
-      }
-      const elapsedMs = examState.hiddenAt ? (Date.now() - examState.hiddenAt) : 0;
-      examState.hiddenAt = null;
-      void requestExamWakeLockPhp();
+      handleMobileResumePhp();
+    }
+  }
 
-      if (elapsedMs > MOBILE_SCREEN_OFF_GRACE_MS) {
-        triggerForcedExitPhp('Anda terdeteksi meninggalkan layar ujian terlalu lama (membuka tab baru atau minimize browser). Sesi ujian otomatis dianggap selesai.');
-        return;
-      }
-
-      if (elapsedMs > 800) {
-        const lostSec = Math.floor(elapsedMs / 1000);
-        if (lostSec > 0) {
-          examState.remainingSec = Math.max(0, (examState.remainingSec || 0) - lostSec);
-          syncExamTimerDom();
-          if (examState.remainingSec <= 0) {
-            void submitFinishExam('');
-            return;
-          }
-        }
-        showMobileResumeBannerPhp('Layar HP sempat mati sebentar (' + Math.max(1, lostSec) + ' dtk). Ujian tetap dilanjutkan — dilarang membuka tab baru atau minimize.');
-      }
+  function onExamFocus() {
+    if (examState.blurCheckTimer) {
+      clearTimeout(examState.blurCheckTimer);
+      examState.blurCheckTimer = null;
+    }
+    if (examState.isMobileDevice && !document.hidden) {
+      handleMobileResumePhp();
     }
   }
 
@@ -780,26 +804,15 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     if (examState.blurCheckTimer) clearTimeout(examState.blurCheckTimer);
     if (examState.blurSecondaryTimer) clearTimeout(examState.blurSecondaryTimer);
 
-    if (!examState.isMobileDevice) {
-      examState.blurCheckTimer = setTimeout(() => {
-        examState.blurCheckTimer = null;
-        if (examState.isExamActive && examState.armed && !examState.finishing && (!document.hasFocus() || document.hidden)) {
-          triggerForcedExitPhp('Anda terdeteksi membuka tab baru, berpindah aplikasi, atau meminimalkan jendela ujian. Sesi ujian otomatis dianggap selesai.');
-        }
-      }, 350);
-    } else {
-      examState.blurCheckTimer = setTimeout(() => {
-        examState.blurCheckTimer = null;
-        if (document.visibilityState === 'visible' && !document.hasFocus()) {
-          examState.blurSecondaryTimer = setTimeout(() => {
-            examState.blurSecondaryTimer = null;
-            if (examState.isExamActive && examState.armed && !examState.finishing && document.visibilityState === 'visible' && !document.hasFocus()) {
-              triggerForcedExitPhp('Anda terdeteksi membuka jendela lain, layar terpisah, atau meminimalkan browser ujian. Sesi ujian otomatis dianggap selesai.');
-            }
-          }, 1400);
-        }
-      }, 700);
-    }
+    // Mobile sleep/lock-screen/notification shade can fire blur briefly; split-screen & new tab are guarded separately
+    if (examState.isMobileDevice) return;
+
+    examState.blurCheckTimer = setTimeout(() => {
+      examState.blurCheckTimer = null;
+      if (examState.isExamActive && examState.armed && !examState.finishing && (!document.hasFocus() || document.hidden)) {
+        triggerForcedExitPhp('Anda terdeteksi membuka tab baru, berpindah aplikasi, atau meminimalkan jendela ujian. Sesi ujian otomatis dianggap selesai.');
+      }
+    }, 350);
   }
 
   function onExamResize() {
@@ -810,11 +823,17 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
       }
       return;
     }
+    const initVp = examState.initialViewport || { w: 0, h: 0 };
+    const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    if (initVp.w > 0 && vw < initVp.w * 0.72) {
+      triggerForcedExitPhp('Terdeteksi membuat layar HP menjadi 2 (split-screen) saat ujian berlangsung. Sesi ujian otomatis dianggap selesai.');
+      return;
+    }
     const activeTag = document.activeElement && document.activeElement.tagName;
     if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
-    const initVp = examState.initialViewport || { w: 0, h: 0 };
-    if (initVp.w > 0 && initVp.h > 0 && (window.innerWidth < initVp.w * 0.72 || window.innerHeight < initVp.h * 0.55)) {
-      triggerForcedExitPhp('Anda terdeteksi meminimalkan atau membagi layar browser ujian (split-screen / minimize). Sesi ujian otomatis dianggap selesai.');
+    if (initVp.h > 0 && vh < initVp.h * 0.55) {
+      triggerForcedExitPhp('Terdeteksi membuat layar HP menjadi 2 (split-screen) saat ujian berlangsung. Sesi ujian otomatis dianggap selesai.');
     }
   }
 
@@ -848,6 +867,12 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
   }
 
   function onExamPageHide(e) {
+    if (examState.isMobileDevice) {
+      if (examState.isExamActive && examState.armed && !examState.finishing) {
+        recordMobileSleepStartPhp();
+      }
+      return;
+    }
     if ((e && e.persisted) || !examState.isExamActive || examState.finishing) return;
     if (!studentObj || !examState.exam) return;
     examState.finishing = true;
@@ -892,6 +917,7 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
   }
 
   function attachExamLockListeners() {
+    document.documentElement.classList.add('cbt-exam-locked');
     document.body.classList.add('cbt-exam-locked');
     if (typeof toggleSidebar === 'function') {
       try { toggleSidebar(false); } catch (_) {}
@@ -899,7 +925,9 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     if (examState.listenersAttached) return;
     examState.listenersAttached = true;
     examState.prevOverflow = document.body.style.overflow || '';
+    examState.prevOverscroll = document.documentElement.style.overscrollBehavior || '';
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overscrollBehavior = 'none';
     examState.isExamActive = true;
     examState.finishing = false;
     examState.armed = false;
@@ -928,7 +956,10 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
 
     document.addEventListener('visibilitychange', onExamVisibilityChange);
     window.addEventListener('blur', onExamBlur);
+    window.addEventListener('focus', onExamFocus);
+    window.addEventListener('pageshow', onExamFocus);
     window.addEventListener('resize', onExamResize);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', onExamResize);
     window.addEventListener('storage', onExamStoragePing);
     window.addEventListener('popstate', onExamPopState);
     window.addEventListener('beforeunload', onExamBeforeUnload);
@@ -938,14 +969,11 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
   }
 
   function detachExamLockListeners() {
+    document.documentElement.classList.remove('cbt-exam-locked');
     document.body.classList.remove('cbt-exam-locked');
     if (examState.armTimer) {
       clearTimeout(examState.armTimer);
       examState.armTimer = null;
-    }
-    if (examState.mobileHideTimer) {
-      clearTimeout(examState.mobileHideTimer);
-      examState.mobileHideTimer = null;
     }
     if (examState.mobileNoticeTimer) {
       clearTimeout(examState.mobileNoticeTimer);
@@ -961,6 +989,7 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     }
     examState.hiddenAt = null;
     examState.mobileNotice = '';
+    try { localStorage.removeItem(EXAM_SLEEP_STORAGE_KEY); } catch (_) {}
     releaseExamWakeLockPhp();
     if (examState.lockChannel) {
       try { examState.lockChannel.close(); } catch (_) {}
@@ -971,9 +1000,13 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     if (examState.listenersAttached) {
       examState.listenersAttached = false;
       document.body.style.overflow = examState.prevOverflow || '';
+      document.documentElement.style.overscrollBehavior = examState.prevOverscroll || '';
       document.removeEventListener('visibilitychange', onExamVisibilityChange);
       window.removeEventListener('blur', onExamBlur);
+      window.removeEventListener('focus', onExamFocus);
+      window.removeEventListener('pageshow', onExamFocus);
       window.removeEventListener('resize', onExamResize);
+      if (window.visualViewport) window.visualViewport.removeEventListener('resize', onExamResize);
       window.removeEventListener('storage', onExamStoragePing);
       window.removeEventListener('popstate', onExamPopState);
       window.removeEventListener('beforeunload', onExamBeforeUnload);
@@ -1005,7 +1038,6 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     if (examState.finishing) return;
     examState.finishing = true;
     stopExamTimer();
-    detachExamLockListeners();
 
     try {
       if (studentObj && examState.exam) {
@@ -1023,9 +1055,12 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     } catch (err) {
       if (!forcedReason) {
         examState.finishing = false;
+        startExamTimer();
         throw err;
       }
     }
+
+    detachExamLockListeners();
 
     const box = document.getElementById('cbtStudentContent');
     if (!box) return;
@@ -1095,9 +1130,11 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     }, 1000);
   }
 
-  function renderExamItem() {
+  function renderExamItem(preserveScroll) {
     const box = document.getElementById('cbtStudentContent');
     if (!box) return;
+    const prevOverlay = document.getElementById('cbtLockedOverlay');
+    const savedScrollTop = preserveScroll && prevOverlay ? prevOverlay.scrollTop : 0;
     const it = examState.items[examState.idx];
     if (!it) {
       box.innerHTML = '<div class="bg-white p-8 rounded-2xl shadow-sm text-center text-sm text-slate-500">Belum ada soal dalam paket ini.</div>';
@@ -1185,11 +1222,11 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     const isCurrRagu = ans.XRagu === '1';
 
     box.innerHTML =
-      '<div class="fixed inset-0 z-[120] bg-gradient-to-br from-sky-50 via-indigo-50/50 to-emerald-50/50 overflow-y-auto select-none">' +
-      '<div class="max-w-6xl mx-auto p-4 md:p-6 space-y-4">' +
+      '<div id="cbtLockedOverlay" class="fixed inset-0 z-[120] min-h-[100dvh] bg-slate-100 overflow-y-auto overscroll-none select-none">' +
+      '<div class="cbt-exam-frame max-w-5xl mx-auto p-4 sm:p-6 md:p-8 lg:p-10 space-y-4 sm:space-y-5">' +
       '<div class="bg-gradient-to-r from-indigo-950 via-slate-900 to-teal-950 text-slate-100 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs shadow-sm">' +
       '<div class="flex items-center gap-2 min-w-0"><i data-lucide="lock" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i><span class="font-semibold text-amber-300 whitespace-nowrap">Mode Ujian Terkunci</span>' +
-      '<span class="text-slate-300 hidden sm:inline truncate">&middot; Membuka tab baru atau minimize dianggap selesai (layar HP mati sebentar tetap dilanjutkan).</span></div></div>' +
+      '<span class="text-slate-300 hidden sm:inline truncate">&middot; Jangan pindah tab/browser atau split-screen HP. Sleep HP tidak menutup soal.</span></div></div>' +
       '<div id="cbtMobileResumeBanner" role="status" aria-live="polite" class="' + (examState.mobileNotice ? '' : 'hidden ') + 'bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 flex items-center justify-between gap-3 text-xs font-medium shadow-xs">' +
       '<div class="flex items-center gap-2.5 min-w-0"><i data-lucide="bell-ring" class="w-4 h-4 text-amber-600 shrink-0"></i><span id="cbtMobileResumeText">' + C.esc(examState.mobileNotice || '') + '</span></div>' +
       '<button type="button" id="cbtCloseMobileResume" class="p-1 text-amber-700 hover:text-amber-950 rounded-lg cursor-pointer shrink-0" aria-label="Tutup pemberitahuan"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></div>' +
@@ -1239,7 +1276,7 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
         ? '<button type="button" id="cbtNext" class="bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-700 hover:to-sky-700 text-white font-bold text-xs md:text-sm px-5 py-2.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-xs whitespace-nowrap">Berikutnya <i data-lucide="chevron-right" class="w-4 h-4"></i></button>'
         : '<button type="button" id="cbtFinish" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs md:text-sm px-6 py-2.5 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-xs whitespace-nowrap"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Selesai Ujian</button>') +
       '</div></div>' + gridHtml + '</div>' +
-      '<div id="cbtConfirmFinishModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">' +
+      '<div id="cbtConfirmFinishModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-[140]">' +
       '<div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-100">' +
       '<div class="px-6 py-4 bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white font-bold text-base font-display flex items-center gap-2"><i data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>Konfirmasi Mengakhiri Ujian</div>' +
       '<div class="p-6 text-sm space-y-4 text-slate-600"><p>Apakah Anda yakin ingin mengakhiri ujian <strong class="text-slate-900">' + C.esc(examState.exam.XNamaMapel || examState.exam.XKodeSoal) + '</strong>?</p>' +
@@ -1256,13 +1293,16 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
       '<button type="button" id="cbtConfirmFinishBtn" class="px-5 py-2 text-xs font-bold bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white rounded-xl transition-all cursor-pointer disabled:opacity-60 shadow-xs">Ya, Selesai</button>' +
       '</div></div></div></div></div>';
 
+    const newOverlay = document.getElementById('cbtLockedOverlay');
+    if (newOverlay) newOverlay.scrollTop = savedScrollTop;
+
     C.refreshIcons();
 
     box.querySelectorAll('[data-opt]').forEach((btn) => {
       btn.onclick = async () => {
         const letter = btn.dataset.opt;
         ans.XJawaban = letter;
-        renderExamItem();
+        renderExamItem(true);
         try {
           await C.cbtApi('save_answer', {
             method: 'POST',
@@ -1298,7 +1338,7 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     const raguCheck = document.getElementById('cbtRaguCheck');
     if (raguCheck) raguCheck.onchange = async () => {
       ans.XRagu = raguCheck.checked ? '1' : '0';
-      renderExamItem();
+      renderExamItem(true);
       try {
         await C.cbtApi('save_ragu', {
           method: 'POST',
@@ -1312,15 +1352,15 @@ $staffStudentsPicker = $cbtStudentPayload['students'] ?? [];
     const closeMobileResume = document.getElementById('cbtCloseMobileResume');
     if (closeMobileResume) closeMobileResume.onclick = () => { showMobileResumeBannerPhp(''); };
     const tg = document.getElementById('cbtToggleGrid');
-    if (tg) tg.onclick = () => { examState.showGrid = !examState.showGrid; renderExamItem(); };
+    if (tg) tg.onclick = () => { examState.showGrid = !examState.showGrid; renderExamItem(true); };
     const cg = document.getElementById('cbtCloseGrid');
-    if (cg) cg.onclick = () => { examState.showGrid = false; renderExamItem(); };
+    if (cg) cg.onclick = () => { examState.showGrid = false; renderExamItem(true); };
 
     box.querySelectorAll('[data-jump]').forEach((btn) => {
-      btn.onclick = () => { examState.idx = Number(btn.dataset.jump) || 0; renderExamItem(); };
+      btn.onclick = () => { examState.idx = Number(btn.dataset.jump) || 0; renderExamItem(false); };
     });
     box.querySelectorAll('[data-fscale]').forEach((btn) => {
-      btn.onclick = () => { examState.fontScale = btn.dataset.fscale; renderExamItem(); };
+      btn.onclick = () => { examState.fontScale = btn.dataset.fscale; renderExamItem(true); };
     });
 
     const openFinish = () => {

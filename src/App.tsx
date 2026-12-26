@@ -3017,10 +3017,12 @@ export default function App() {
 
         {/* Main Viewport */}
         <main
-          className={`flex-1 print:p-0 max-w-[1440px] w-full mx-auto ${
-            isAttendanceActive || isRaportStsActive || isCatatanGuruWaliActive || isGradingActive || isRaportSemesterActive || isTkaActive
-              ? 'p-2.5 sm:p-3 lg:p-4'
-              : 'p-4 sm:p-6 lg:p-8'
+          className={`flex-1 print:p-0 w-full mx-auto ${
+            cbtExamLocked
+              ? 'p-0 max-w-none'
+              : isAttendanceActive || isRaportStsActive || isCatatanGuruWaliActive || isGradingActive || isRaportSemesterActive || isTkaActive
+              ? 'max-w-[1440px] p-2.5 sm:p-3 lg:p-4'
+              : 'max-w-[1440px] p-4 sm:p-6 lg:p-8'
           }`}
         >
           {loading && !state ? (

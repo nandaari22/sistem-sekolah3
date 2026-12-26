@@ -6,20 +6,18 @@ declare(strict_types=1);
  * File: views/cbt2/siswa_catatan.php
  */
 
-$idSiswaInt = $cbt2CurrentSiswa !== null ? (int)($cbt2CurrentSiswa['id_siswa'] ?? 0) : 0;
-
-$filterNotes = static function (array $list) use ($idSiswaInt): array {
-    if ($idSiswaInt <= 0) {
-        return array_values($list);
+$cgwKelasMap = cbt2IndexBy($cbt2Db['master_kelas'] ?? [], 'id_kelas');
+$studentKelasSet = cbt2ResolveStudentClassIdSet($cbt2Db, $cbt2CurrentSiswa, $user);
+$studentKelasNames = [];
+foreach (array_keys($studentKelasSet) as $kid) {
+    if (isset($cgwKelasMap[(string)$kid])) {
+        $studentKelasNames[] = (string)($cgwKelasMap[(string)$kid]['nama_kelas'] ?? '');
     }
-    return array_values(array_filter(
-        $list,
-        static fn(array $c): bool => (int)($c['id_siswa'] ?? 0) === $idSiswaInt || (int)($c['type'] ?? 0) === 1
-    ));
-};
+}
+$studentKelasNames = array_values(array_filter($studentKelasNames, static fn (string $n): bool => trim($n) !== ''));
 
-$catMapel = $filterNotes($cbt2Db['kelas_catatan_mapel'] ?? []);
-$catWali = $filterNotes($cbt2Db['kelas_catatan_wali'] ?? []);
+$catMapel = cbt2FilterCatatanForStudent($cbt2Db, $cbt2Db['kelas_catatan_mapel'] ?? [], $cbt2CurrentSiswa, $user);
+$catWali = cbt2FilterCatatanForStudent($cbt2Db, $cbt2Db['kelas_catatan_wali'] ?? [], $cbt2CurrentSiswa, $user);
 $totalCatatan = count($catMapel) + count($catWali);
 
 $levelLabels = [
@@ -37,7 +35,7 @@ $heroRight = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
 <div class="space-y-3">
   <?= cbt2RenderHero(
       'Catatan Guru & Wali',
-      'Catatan pembinaan, apresiasi, dan arahan belajar dari guru mata pelajaran dan wali kelas.',
+      'Catatan khusus kelas ' . (count($studentKelasNames) > 0 ? implode(', ', $studentKelasNames) : '-') . ' — kelas lain tidak dapat membaca catatan ini.',
       'Portal Siswa · Catatan',
       'from-rose-600 via-pink-600 to-fuchsia-600',
       $heroRight,
@@ -60,12 +58,14 @@ $heroRight = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
           <div class="divide-y divide-slate-100">
             <?php foreach ($catMapel as $c):
               $sObj = !empty($c['id_siswa']) ? ($cbt2SiswaMap[(string)$c['id_siswa']] ?? null) : null;
+              $kObj = !empty($c['id_kelas']) ? ($cgwKelasMap[(string)$c['id_kelas']] ?? null) : null;
+              $kName = $kObj ? (string)($kObj['nama_kelas'] ?? '') : '';
               $lvl = $levelLabels[(string)($c['level'] ?? '1')] ?? $levelLabels['1'];
             ?>
               <div class="py-2.5 text-xs space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate"><?= e($sObj ? (string)($sObj['nama'] ?? 'Siswa') : 'Seluruh Siswa Kelas') ?></div>
+                    <div class="font-bold text-slate-900 truncate"><?= e($sObj ? (string)($sObj['nama'] ?? 'Siswa') : 'Seluruh Siswa Kelas') ?><?php if ($kName !== ''): ?> <span class="font-normal text-slate-500">· <?= e($kName) ?></span><?php endif; ?></div>
                     <div class="text-[11px] font-semibold <?= e($lvl['color']) ?>"><?= e($lvl['label']) ?></div>
                   </div>
                   <span class="text-[11px] font-medium tabular-nums text-rose-700 shrink-0"><?= e((string)($c['tgl'] ?? '-')) ?></span>
@@ -93,12 +93,14 @@ $heroRight = '<div class="rounded-xl bg-white/15 border border-white/25 px-3.5 p
           <div class="divide-y divide-slate-100">
             <?php foreach ($catWali as $c):
               $sObj = !empty($c['id_siswa']) ? ($cbt2SiswaMap[(string)$c['id_siswa']] ?? null) : null;
+              $kObj = !empty($c['id_kelas']) ? ($cgwKelasMap[(string)$c['id_kelas']] ?? null) : null;
+              $kName = $kObj ? (string)($kObj['nama_kelas'] ?? '') : '';
               $lvl = $levelLabels[(string)($c['level'] ?? '1')] ?? $levelLabels['1'];
             ?>
               <div class="py-2.5 text-xs space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="font-bold text-slate-900 truncate"><?= e($sObj ? (string)($sObj['nama'] ?? 'Siswa') : 'Seluruh Siswa Kelas') ?></div>
+                    <div class="font-bold text-slate-900 truncate"><?= e($sObj ? (string)($sObj['nama'] ?? 'Siswa') : 'Seluruh Siswa Kelas') ?><?php if ($kName !== ''): ?> <span class="font-normal text-slate-500">· <?= e($kName) ?></span><?php endif; ?></div>
                     <div class="text-[11px] font-semibold <?= e($lvl['color']) ?>"><?= e($lvl['label']) ?></div>
                   </div>
                   <span class="text-[11px] font-medium tabular-nums text-indigo-700 shrink-0"><?= e((string)($c['tgl'] ?? '-')) ?></span>

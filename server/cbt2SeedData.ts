@@ -507,20 +507,8 @@ export function createSeedDatabase(): Cbt2Database {
         address: '127.0.0.1', agent: 'Browser', device: 'Desktop', finish_time: '2026-12-22 08:40:00',
       },
     ],
-    kelas_catatan_mapel: [
-      {
-        id_catatan: 1, id_tp: 3, id_smt: 1, type: 2, id_siswa: 1, id_mapel: 8, id_kelas: 1, id_guru: 1,
-        level: '4', tgl: '2026-12-20 09:00:00',
-        text: 'Rizky menunjukkan peningkatan sangat baik dalam pemecahan soal aljabar.', readed: '1', reading: [1], jml: 1,
-      },
-    ],
-    kelas_catatan_wali: [
-      {
-        id_catatan: 1, id_tp: 3, id_smt: 1, type: 1, level: '1', tgl: '2026-12-21 08:00:00',
-        id_siswa: null, id_kelas: 1,
-        text: 'Harap seluruh siswa VII-A memastikan kartu ujian dan token sudah dicek sebelum PAS dimulai.', readed: '1', reading: [1, 2], jml: 2,
-      },
-    ],
+    kelas_catatan_mapel: [],
+    kelas_catatan_wali: [],
     cbt_jenis: [
       { id_jenis: 1, nama_jenis: 'Penilaian Harian', kode_jenis: 'PH' },
       { id_jenis: 2, nama_jenis: 'Penilaian Tengah Semester', kode_jenis: 'PTS' },
