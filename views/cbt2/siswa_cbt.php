@@ -45,6 +45,39 @@ foreach ($liveJadwal as $j) {
     }
 }
 
+$cbt2StudentExamQuestionCount = static function (array $jadwal, array $bank, ?array $dur) use ($cbt2Db, $idSiswaInt): int {
+    $jid = (int)($jadwal['id_jadwal'] ?? 0);
+    $bid = (int)($bank['id_bank'] ?? 0);
+    $isRetake = $dur !== null && (int)($dur['status'] ?? 0) === 2 && (int)($jadwal['ulang'] ?? 0) === 1;
+    if ($idSiswaInt > 0 && $jid > 0 && !$isRetake) {
+        $assigned = 0;
+        foreach (($cbt2Db['cbt_soal_siswa'] ?? []) as $ss) {
+            if ((int)($ss['id_siswa'] ?? 0) === $idSiswaInt && (int)($ss['id_jadwal'] ?? 0) === $jid) {
+                $assigned++;
+            }
+        }
+        if ($assigned > 0) {
+            return $assigned;
+        }
+    }
+    if ($bid <= 0) {
+        return 0;
+    }
+    $counts = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0];
+    foreach (($cbt2Db['cbt_soal'] ?? []) as $so) {
+        if ((int)($so['bank_id'] ?? 0) === $bid && (int)($so['tampilkan'] ?? 1) === 1) {
+            $jt = max(1, min(5, (int)($so['jenis'] ?? 1)));
+            $counts[$jt]++;
+        }
+    }
+    $pickCount = static fn(int $avail, int $limit): int => $limit > 0 ? min($limit, $avail) : $avail;
+    return $pickCount($counts[1], (int)($bank['tampil_pg'] ?? 0))
+        + $pickCount($counts[2], (int)($bank['tampil_kompleks'] ?? 0))
+        + $pickCount($counts[3], (int)($bank['tampil_jodohkan'] ?? 0))
+        + $pickCount($counts[4], (int)($bank['tampil_isian'] ?? 0))
+        + $pickCount($counts[5], (int)($bank['tampil_esai'] ?? 0));
+};
+
 $hariIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 $bulanIndo = [
     1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
@@ -87,11 +120,7 @@ $cardGradients = [
     $existingNilai = $nilaiByJadwal[$selectedId] ?? null;
     $isDone = $existingDur !== null && (int)($existingDur['status'] ?? 0) === 2 && (int)($selectedJadwal['ulang'] ?? 0) === 0;
     $isResuming = $existingDur !== null && (int)($existingDur['status'] ?? 0) === 1;
-    $totalButir = (int)($bank['tampil_pg'] ?? 0)
-        + (int)($bank['tampil_kompleks'] ?? 0)
-        + (int)($bank['tampil_jodohkan'] ?? 0)
-        + (int)($bank['tampil_isian'] ?? 0)
-        + (int)($bank['tampil_esai'] ?? 0);
+    $totalButir = $cbt2StudentExamQuestionCount($selectedJadwal, $bank, $existingDur);
   ?>
     <section id="cbt2ConfirmBox" class="bg-white border border-slate-200 rounded-xl overflow-hidden max-w-md mx-auto shadow-sm cbt2-fade-up">
       <div class="h-1 bg-gradient-to-r from-teal-500 via-emerald-500 to-cyan-500"></div>
@@ -144,7 +173,7 @@ $cardGradients = [
           <?php endif; ?>
 
           <div class="px-3 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 text-[11px] rounded-lg leading-relaxed">
-            <strong>Perhatian:</strong> Setelah ujian dimulai, ujian otomatis dianggap <strong>selesai</strong> jika pindah browser/tab baru atau membuka layar HP terbagi 2 (split-screen). Jika HP sleep, batas waktu maksimal hanya <strong>2 menit</strong>.
+            <strong>Perhatian:</strong> Setelah ujian dimulai, ujian otomatis dianggap <strong>selesai</strong> jika pindah browser/tab baru atau membuka layar HP terbagi 2 (split-screen). Layar HP sleep/nonaktif tidak akan menutup soal selama waktu ujian masih tersedia.
           </div>
 
           <div id="cbt2StartError" class="hidden px-3 py-2 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg"></div>
@@ -171,13 +200,13 @@ $cardGradients = [
 
       <div class="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-col gap-0.5">
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span id="cbt2SoalCounter" class="px-2.5 py-0.5 bg-teal-700 text-white font-mono text-xs font-bold rounded-md tabular-nums">Soal 1 / 1</span>
             <span id="cbt2JenisBadge" class="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold rounded-md">PG</span>
             <span id="cbt2BankTitle" class="text-xs font-semibold text-slate-900"><?= e((string)($bank['bank_nama'] ?? $mapel['nama_mapel'] ?? 'Ujian')) ?></span>
           </div>
           <div class="text-[11px] text-slate-500">
-            Proteksi Ujian Aktif: Jangan pindah browser/tab baru, jangan split-screen (layar HP 2), batas HP sleep maks 2 menit.
+            Proteksi Ujian Aktif: Jangan pindah browser/tab baru &amp; jangan split-screen (layar HP 2). Sleep HP tidak menutup soal.
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -195,13 +224,13 @@ $cardGradients = [
           </div>
           <button type="button" id="cbt2ToggleNavBtn" class="px-2.5 py-1.5 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer">
             <i data-lucide="grid" class="w-3.5 h-3.5"></i>
-            <span id="cbt2ProgressBadge">Daftar Soal</span>
+            <span id="cbt2ProgressBadge">Daftar Soal (0/0)</span>
           </button>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-        <div id="cbt2QuestionCol" class="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-4 space-y-4">
+        <div id="cbt2QuestionCol" class="lg:col-span-12 bg-white border border-slate-200 rounded-xl p-4 space-y-4">
           <div id="cbt2QuestionStem" class="text-slate-900 leading-relaxed select-none prose prose-sm max-w-none"></div>
           <div id="cbt2AnswerArea" class="space-y-2.5"></div>
 
@@ -224,19 +253,19 @@ $cardGradients = [
           </div>
         </div>
 
-        <aside id="cbt2NavPanel" class="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <div class="text-xs font-semibold text-slate-900">Navigasi Nomor Soal</div>
-            <span id="cbt2ProgressLabel" class="text-[11px] font-mono font-semibold text-slate-500 tabular-nums">0 / 0</span>
+        <aside id="cbt2NavPanel" class="hidden lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">Navigasi Nomor Soal</h4>
+            <span id="cbt2ProgressLabel" class="text-[11px] font-medium text-teal-700 tabular-nums">0 / 0</span>
           </div>
-          <div id="cbt2NavGrid" class="grid grid-cols-5 gap-1.5"></div>
-          <div class="pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5 text-[10px] text-slate-600">
-            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-700 inline-block"></span> Terjawab</div>
-            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-300 inline-block"></span> Ragu</div>
-            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Kosong</div>
+          <div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-600 inline-block"></span> Dijawab</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Ragu-ragu</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Belum</span>
           </div>
-          <button type="button" id="cbt2FinishSidebarBtn" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-lg cursor-pointer">
-            Kumpulkan &amp; Selesai Ujian
+          <div id="cbt2NavGrid" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-1.5"></div>
+          <button type="button" id="cbt2FinishSidebarBtn" class="w-full py-2.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="check-circle" class="w-4 h-4"></i> Selesai &amp; Kumpulkan Ujian
           </button>
         </aside>
       </div>
@@ -298,15 +327,44 @@ $cardGradients = [
         var items = [];
         var curIdx = 0;
         var fontScale = 1.0;
+        var navVisible = false;
         var timerHandle = null;
+        var totalDurationSec = 0;
+        var examEndMs = 0;
+        var examArmedAtMs = 0;
         var elapsedSec = 0;
         var remainingSec = 0;
         var started = false;
         var hiddenAt = null;
         var baselineW = window.innerWidth;
-        var navVisible = true;
         var JODOH_COLORS = ['#0d9488', '#4f46e5', '#d97706', '#e11d48', '#0284c7', '#7c3aed', '#059669', '#db2777'];
         var jodohRuntime = null;
+
+        function isMobileDevice() {
+          var ua = (navigator && navigator.userAgent) ? navigator.userAgent : '';
+          if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) return true;
+          if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) return true;
+          var coarse = window.matchMedia ? window.matchMedia('(pointer: coarse)').matches : false;
+          var minDim = Math.min(window.innerWidth || 0, (window.screen && window.screen.width) || 9999);
+          return coarse && (navigator.maxTouchPoints || 0) > 0 && minDim <= 1024;
+        }
+
+        function isSplitScreenMobile() {
+          if (!isMobileDevice()) return false;
+          var availW = (window.screen && (window.screen.availWidth || window.screen.width)) || 0;
+          var availH = (window.screen && (window.screen.availHeight || window.screen.height)) || 0;
+          if (availW <= 0 || availH <= 0) return false;
+          var innerW = window.innerWidth;
+          var innerH = window.innerHeight;
+          var outerW = window.outerWidth || innerW;
+          var outerH = window.outerHeight || innerH;
+          if (innerW < availW * 0.78 || outerW < availW * 0.78) return true;
+          var ae = document.activeElement;
+          var tag = ae && ae.tagName ? ae.tagName.toUpperCase() : '';
+          var typing = tag === 'INPUT' || tag === 'TEXTAREA' || Boolean(ae && ae.isContentEditable);
+          if (!typing && (innerH < availH * 0.64 || outerH < availH * 0.68)) return true;
+          return false;
+        }
 
         function redrawExamJodohSvg() {
           var jr = jodohRuntime;
@@ -543,24 +601,22 @@ $cardGradients = [
           var prog = document.getElementById('cbt2ProgressLabel');
           var badge = document.getElementById('cbt2ProgressBadge');
           var answered = items.filter(isAnswered).length;
-          prog.textContent = answered + ' / ' + items.length + ' terjawab';
+          if (prog) prog.textContent = answered + ' / ' + items.length + ' terjawab';
           if (badge) badge.textContent = 'Daftar Soal (' + answered + '/' + items.length + ')';
+          if (!grid) return;
           grid.innerHTML = '';
           items.forEach(function (it, idx) {
             var b = document.createElement('button');
             b.type = 'button';
-            b.textContent = String(idx + 1);
-            var cls = 'h-10 rounded-lg font-mono text-xs font-bold border cursor-pointer ';
-            if (idx === curIdx) {
-              cls += 'ring-2 ring-teal-700 border-teal-700 bg-teal-50 text-teal-900';
-            } else if (Number(it.soal_end) === 1) {
-              cls += 'bg-amber-100 border-amber-400 text-amber-900';
-            } else if (isAnswered(it)) {
-              cls += 'bg-teal-700 border-teal-700 text-white';
-            } else {
-              cls += 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50';
-            }
+            var ans = isAnswered(it);
+            var ragu = Number(it.soal_end || 0) === 1;
+            var cls = 'h-9 rounded-lg text-xs font-bold font-mono border transition-all cursor-pointer ';
+            if (idx === curIdx) cls += 'ring-2 ring-teal-700 ring-offset-1 ';
+            if (ragu) cls += 'bg-amber-400 border-amber-500 text-slate-900';
+            else if (ans) cls += 'bg-teal-600 border-teal-700 text-white';
+            else cls += 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100';
             b.className = cls;
+            b.textContent = String(idx + 1);
             b.addEventListener('click', function () {
               curIdx = idx;
               renderQuestion();
@@ -569,11 +625,25 @@ $cardGradients = [
           });
         }
 
-        function isSafeImgSrc(src) {
-          if (!src || typeof src !== 'string') return false;
+        function cbt2ResolveImgSrc(src) {
+          if (!src || typeof src !== 'string') return '';
           var s = src.trim();
+          if (!s) return '';
+          var mExpress = s.match(/^(?:\.?\/)?(?:sekolahku\/)?api\/media-library\/drive\/([A-Za-z0-9_-]{10,120})$/i);
+          if (mExpress && mExpress[1]) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(mExpress[1]);
+          var mPhp = s.match(/^(?:\.?\/)?(?:sekolahku\/)?api\.php\?[^#]*action=media_drive_file&id=([A-Za-z0-9_-]{10,120})$/i);
+          if (mPhp && mPhp[1]) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(mPhp[1]);
+          var mDrive = s.match(/^https?:\/\/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)|lh3\.googleusercontent\.com\/d\/)([A-Za-z0-9_-]{10,120})/i);
+          if (mDrive && mDrive[1]) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(mDrive[1]);
+          return s;
+        }
+
+        function isSafeImgSrc(src) {
+          var s = cbt2ResolveImgSrc(src);
+          if (!s) return false;
           return /^data:image\/(png|jpe?g|gif|webp|bmp|svg\+xml);base64,/i.test(s)
             || /^https?:\/\//i.test(s)
+            || /^api\.php\?[^#]*action=media_drive_file&id=[A-Za-z0-9_-]{10,120}$/i.test(s)
             || s.charAt(0) === '/';
         }
 
@@ -665,8 +735,9 @@ $cardGradients = [
             var stemImgWrap = document.createElement('div');
             stemImgWrap.className = 'mt-3';
             var stemImg = document.createElement('img');
-            stemImg.src = String(it.file).trim();
+            stemImg.src = cbt2ResolveImgSrc(it.file);
             stemImg.alt = 'Gambar soal';
+            stemImg.referrerPolicy = 'no-referrer';
             stemImg.className = 'max-h-72 max-w-full rounded-xl border border-slate-200 object-contain bg-slate-50';
             stemImgWrap.appendChild(stemImg);
             stem.appendChild(stemImgWrap);
@@ -724,8 +795,9 @@ $cardGradients = [
               }
               if (isSafeImgSrc(o.image)) {
                 var oImg = document.createElement('img');
-                oImg.src = String(o.image).trim();
+                oImg.src = cbt2ResolveImgSrc(o.image);
                 oImg.alt = 'Gambar opsi ' + displayLetter;
+                oImg.referrerPolicy = 'no-referrer';
                 oImg.className = 'max-h-40 max-w-full rounded-lg border border-slate-200 object-contain bg-white';
                 body.appendChild(oImg);
               }
@@ -762,8 +834,9 @@ $cardGradients = [
               body.appendChild(txt);
               if (isSafeImgSrc(o.image)) {
                 var oImg2 = document.createElement('img');
-                oImg2.src = String(o.image).trim();
+                oImg2.src = cbt2ResolveImgSrc(o.image);
                 oImg2.alt = 'Gambar opsi ' + o.key;
+                oImg2.referrerPolicy = 'no-referrer';
                 oImg2.className = 'max-h-40 max-w-full rounded-lg border border-slate-200 object-contain bg-white';
                 body.appendChild(oImg2);
               }
@@ -791,8 +864,9 @@ $cardGradients = [
                 }
                 if (isSafeImgSrc(o.image)) {
                   var im = document.createElement('img');
-                  im.src = String(o.image).trim();
+                  im.src = cbt2ResolveImgSrc(o.image);
                   im.alt = 'Gambar opsi ' + o.key;
+                  im.referrerPolicy = 'no-referrer';
                   im.className = 'max-h-32 max-w-full rounded-lg border border-slate-200 object-contain bg-white';
                   body.appendChild(im);
                 }
@@ -1226,13 +1300,27 @@ $cardGradients = [
           fontScale = Math.min(1.4, fontScale + 0.1);
           renderQuestion();
         });
-        document.getElementById('cbt2ToggleNavBtn').addEventListener('click', function () {
-          navVisible = !navVisible;
-          navPanel.classList.toggle('hidden', !navVisible);
-          questionCol.className = (navVisible ? 'lg:col-span-8' : 'lg:col-span-12') + ' bg-white border border-slate-200 rounded-xl p-4 space-y-4';
-        });
+        function applyNavPanelState() {
+          if (navPanel) {
+            navPanel.classList.toggle('hidden', !navVisible);
+          }
+          if (questionCol) {
+            questionCol.className = (navVisible ? 'lg:col-span-8' : 'lg:col-span-12') + ' bg-white border border-slate-200 rounded-xl p-4 space-y-4';
+          }
+        }
+        applyNavPanelState();
+        var toggleNavBtn = document.getElementById('cbt2ToggleNavBtn');
+        if (toggleNavBtn) {
+          toggleNavBtn.addEventListener('click', function () {
+            navVisible = !navVisible;
+            applyNavPanelState();
+          });
+        }
+        var finishSidebarBtn = document.getElementById('cbt2FinishSidebarBtn');
+        if (finishSidebarBtn) {
+          finishSidebarBtn.addEventListener('click', requestFinishConfirm);
+        }
         document.getElementById('cbt2FinishBtn').addEventListener('click', requestFinishConfirm);
-        document.getElementById('cbt2FinishSidebarBtn').addEventListener('click', requestFinishConfirm);
         document.getElementById('cbt2FinishCancelBtn').addEventListener('click', closeFinishConfirm);
         document.getElementById('cbt2FinishConfirmBtn').addEventListener('click', function () {
           submitFinishExam('');
@@ -1241,6 +1329,17 @@ $cardGradients = [
           guardBanner.classList.add('hidden');
           guardBanner.classList.remove('flex');
         });
+
+        function syncWallClock() {
+          if (!started || !examEndMs) return;
+          remainingSec = Math.max(0, Math.ceil((examEndMs - Date.now()) / 1000));
+          elapsedSec = Math.max(0, totalDurationSec - remainingSec);
+          var clockEl = document.getElementById('cbt2TimerText');
+          if (clockEl) clockEl.textContent = formatClock(remainingSec);
+          if (remainingSec <= 0) {
+            submitFinishExam('Waktu ujian telah habis.');
+          }
+        }
 
         btn.addEventListener('click', function () {
           startErr.classList.add('hidden');
@@ -1262,30 +1361,28 @@ $cardGradients = [
             }
             curIdx = 0;
             started = true;
+            navVisible = false;
+            applyNavPanelState();
             baselineW = window.innerWidth;
             var totalMins = Number(data.jadwal.durasi_ujian || 60);
-            remainingSec = Math.max(60, totalMins * 60);
+            totalDurationSec = Math.max(60, totalMins * 60);
+            elapsedSec = 0;
             if (data.durasi && data.durasi.lama_ujian) {
               var parts = String(data.durasi.lama_ujian).split(':').map(Number);
               if (parts.length === 3) {
-                elapsedSec = (parts[0] * 3600) + (parts[1] * 60) + parts[2];
-                remainingSec = Math.max(60, remainingSec - elapsedSec);
+                elapsedSec = Math.min(totalDurationSec - 1, Math.max(0, (parts[0] * 3600) + (parts[1] * 60) + parts[2]));
               }
             }
+            remainingSec = Math.max(1, totalDurationSec - elapsedSec);
+            examEndMs = Date.now() + (remainingSec * 1000);
+            examArmedAtMs = Date.now() + 800;
             confirmBox.classList.add('hidden');
             runnerBox.classList.remove('hidden');
             renderQuestion();
 
             document.getElementById('cbt2TimerText').textContent = formatClock(remainingSec);
-            timerHandle = setInterval(function () {
-              if (!started) return;
-              elapsedSec++;
-              remainingSec--;
-              document.getElementById('cbt2TimerText').textContent = formatClock(remainingSec);
-              if (remainingSec <= 0) {
-                submitFinishExam('Waktu ujian telah habis.');
-              }
-            }, 1000);
+            if (timerHandle) clearInterval(timerHandle);
+            timerHandle = setInterval(syncWallClock, 1000);
           }).catch(function (err) {
             btn.disabled = false;
             btn.textContent = oldText;
@@ -1296,33 +1393,39 @@ $cardGradients = [
 
         document.addEventListener('visibilitychange', function () {
           if (!started) return;
+          if (Date.now() < examArmedAtMs) return;
+          var mobile = isMobileDevice();
           if (document.hidden) {
+            if (!mobile) {
+              submitFinishExam('Terdeteksi berpindah ke tab atau browser baru saat ujian berlangsung. Ujian dianggap selesai.');
+              return;
+            }
             hiddenAt = Date.now();
-            apiCall('cbt2_exam_sleep', {
-              id_siswa: siswaId,
-              id_jadwal: jadwalId,
-              hidden_since_ms: hiddenAt
-            }).catch(function () {});
-          } else if (hiddenAt !== null) {
-            var elapsed = Date.now() - hiddenAt;
+          } else {
             hiddenAt = null;
-            apiCall('cbt2_exam_sleep', {
-              id_siswa: siswaId,
-              id_jadwal: jadwalId,
-              hidden_since_ms: null
-            }).then(function (res) {
-              if (res && res.autoFinished) {
-                handleExamEnded(res);
-              } else if (elapsed > 1500) {
-                submitFinishExam('Terdeteksi meninggalkan halaman atau berpindah tab/browser.');
-              }
-            }).catch(function () {});
+            syncWallClock();
+            if (mobile) {
+              apiCall('cbt2_exam_sleep', {
+                id_siswa: siswaId,
+                id_jadwal: jadwalId,
+                hidden_since_ms: null
+              }).catch(function () {});
+            }
           }
+        });
+
+        window.addEventListener('focus', function () {
+          if (!started) return;
+          syncWallClock();
         });
 
         window.addEventListener('resize', function () {
           if (!started) return;
-          if (baselineW > 0 && window.innerWidth < baselineW * 0.72) {
+          if (isMobileDevice()) {
+            if (isSplitScreenMobile()) {
+              submitFinishExam('Terdeteksi mode layar terbagi (split-screen).');
+            }
+          } else if (baselineW > 0 && window.innerWidth < baselineW * 0.72) {
             submitFinishExam('Terdeteksi mode layar terbagi (split-screen).');
           }
         });
@@ -1347,11 +1450,7 @@ $cardGradients = [
             $jenis = $cbt2JenisMap[(string)($j['id_jenis'] ?? '')] ?? [];
             $dur = $durasiByJadwal[$jid] ?? null;
             $done = $dur !== null && (int)($dur['status'] ?? 0) === 2 && (int)($j['ulang'] ?? 0) === 0;
-            $totalQ = (int)($bank['tampil_pg'] ?? 0)
-                + (int)($bank['tampil_kompleks'] ?? 0)
-                + (int)($bank['tampil_jodohkan'] ?? 0)
-                + (int)($bank['tampil_isian'] ?? 0)
-                + (int)($bank['tampil_esai'] ?? 0);
+            $totalQ = $cbt2StudentExamQuestionCount($j, $bank, $dur);
             $stripGrad = $cardGradients[$idx % count($cardGradients)];
             $staggerCls = 'cbt2-stagger-' . min(4, $idx + 1);
           ?>

@@ -42,6 +42,11 @@ import { MathEquationModal, MathText, hasMathFormula } from './MathText.tsx';
 import { parseDocumentSoalFile, parseExcelSoalFile } from './soalImportParser.ts';
 import type { CbtKelas, CbtMapel, CbtPaketSoal, CbtSoal, CbtTugas, CbtUploadFile } from './types.ts';
 import { ConfirmDeleteModal } from '../ConfirmDeleteModal.tsx';
+import { api } from '../../api';
+import type { MediaLibraryItem } from '../../types';
+import { resolveMediaAssetUrl } from '../../utils/loginDefaults';
+
+const CBT1_DRIVE_FOLDER_ID = '1pva09Oxkjqdni4xorx6DF5vox6Hv3XIf';
 
 function isPreviewableImageUrl(raw?: string): boolean {
   const s = String(raw || '').trim();
@@ -165,10 +170,58 @@ const CbtImageInput: React.FC<ImageInputProps> = ({
   const [imgBroken, setImgBroken] = useState(false);
   const [lastDriveUrl, setLastDriveUrl] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryItems, setGalleryItems] = useState<MediaLibraryItem[]>([]);
+  const [galleryFolderId, setGalleryFolderId] = useState(CBT1_DRIVE_FOLDER_ID);
+  const [galleryLoading, setGalleryLoading] = useState(false);
+  const [galleryUploading, setGalleryUploading] = useState(false);
+  const [galleryError, setGalleryError] = useState('');
+  const [galleryNotice, setGalleryNotice] = useState('');
 
   useEffect(() => {
     setImgBroken(false);
   }, [value]);
+
+  const loadGallery = async () => {
+    setGalleryLoading(true);
+    setGalleryError('');
+    setGalleryNotice('');
+    try {
+      const res = await api.getMediaLibrary();
+      if (res.driveFolderId) setGalleryFolderId(res.driveFolderId);
+      if (res.message) setGalleryNotice(res.message);
+      setGalleryItems(Array.isArray(res.items) ? res.items : []);
+    } catch (err: any) {
+      setGalleryError(err?.message || 'Gagal memuat galeri Google Drive.');
+    } finally {
+      setGalleryLoading(false);
+    }
+  };
+
+  const handleOpenGallery = () => {
+    setGalleryOpen(true);
+    void loadGallery();
+  };
+
+  const handleGalleryUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setGalleryUploading(true);
+    setGalleryError('');
+    try {
+      const uploaded = await uploadImageToMainDrive(file, filePrefix);
+      onChange(uploaded.url);
+      setLastDriveUrl(uploaded.driveUrl);
+      onUploaded?.();
+      await loadGallery();
+      setGalleryOpen(false);
+    } catch (err: any) {
+      setGalleryError(err?.message || 'Gagal mengunggah gambar ke Google Drive.');
+    } finally {
+      setGalleryUploading(false);
+    }
+  };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -188,12 +241,16 @@ const CbtImageInput: React.FC<ImageInputProps> = ({
     }
   };
 
-  const isDrivePath = value.startsWith('/api/media-library/drive/');
+  const resolvedPreview = value ? resolveMediaAssetUrl(value) : '';
+  const driveIdMatch =
+    value.match(/\/api\/media-library\/drive\/([A-Za-z0-9_-]+)/i)?.[1] ||
+    (value.includes('media_drive_file')
+      ? value.match(/[?&]id=([A-Za-z0-9_-]+)/i)?.[1] || ''
+      : '');
+  const isDrivePath = Boolean(driveIdMatch);
   const driveLink =
     lastDriveUrl ||
-    (isDrivePath
-      ? `https://drive.google.com/file/d/${encodeURIComponent(value.split('/').pop() || '')}/view`
-      : '');
+    (driveIdMatch ? `https://drive.google.com/file/d/${encodeURIComponent(driveIdMatch)}/view` : '');
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-2 bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5'}>
@@ -201,7 +258,15 @@ const CbtImageInput: React.FC<ImageInputProps> = ({
         <span className={compact ? 'text-[11px] font-medium text-slate-600' : 'text-xs font-semibold text-slate-700'}>
           {label}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleOpenGallery}
+            className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border bg-white hover:bg-indigo-50 border-indigo-200 text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <FolderOpen className="w-3.5 h-3.5" />
+            <span>{compact ? 'Galeri' : 'Galeri Drive'}</span>
+          </button>
           <label
             className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
               uploading
@@ -282,9 +347,9 @@ const CbtImageInput: React.FC<ImageInputProps> = ({
 
       {value && (
         <div className="flex flex-wrap items-center gap-3 pt-1">
-          {isPreviewableImageUrl(value) && !imgBroken ? (
+          {isPreviewableImageUrl(resolvedPreview) && !imgBroken ? (
             <img
-              src={value}
+              src={resolvedPreview}
               alt={label}
               referrerPolicy="no-referrer"
               onError={() => setImgBroken(true)}
@@ -313,6 +378,149 @@ const CbtImageInput: React.FC<ImageInputProps> = ({
               )}
             </div>
           )}
+        </div>
+      )}
+
+      {galleryOpen && (
+        <div
+          className="fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setGalleryOpen(false);
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-600 text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold truncate">
+                  Galeri Folder Tersimpan (Google Drive)
+                </h3>
+                <p className="text-[11px] text-white/85 truncate font-mono">
+                  Folder ID: {galleryFolderId} · {label}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setGalleryOpen(false)}
+                className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0"
+                aria-label="Tutup galeri"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://drive.google.com/drive/folders/${encodeURIComponent(galleryFolderId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Buka Drive
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void loadGallery()}
+                  disabled={galleryLoading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${galleryLoading ? 'animate-spin' : ''}`} />
+                  Muat Ulang
+                </button>
+              </div>
+              <label
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-white transition-colors ${
+                  galleryUploading
+                    ? 'bg-indigo-400 pointer-events-none'
+                    : 'bg-indigo-600 hover:bg-indigo-700 cursor-pointer'
+                }`}
+              >
+                {galleryUploading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span>{galleryUploading ? 'Mengunggah...' : 'Upload Gambar Baru'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  disabled={galleryUploading}
+                  onChange={handleGalleryUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            <div className="p-5 overflow-y-auto flex-1 space-y-3">
+              {galleryNotice && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                  {galleryNotice}
+                </div>
+              )}
+              {galleryError && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                  {galleryError}
+                </div>
+              )}
+              {galleryLoading ? (
+                <div className="py-12 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
+                  <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+                  <span>Memuat gambar dari Google Drive...</span>
+                </div>
+              ) : galleryItems.length === 0 ? (
+                <div className="py-12 text-center text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
+                  Belum ada gambar tersimpan di folder Google Drive ini.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {galleryItems.map((item) => {
+                    const isSelected =
+                      resolvedPreview === resolveMediaAssetUrl(item.url);
+                    return (
+                      <div
+                        key={item.fileId || item.filename}
+                        className={`rounded-xl border p-2 flex flex-col gap-2 bg-white transition-all ${
+                          isSelected
+                            ? 'border-emerald-500 ring-2 ring-emerald-200'
+                            : 'border-slate-200 hover:border-indigo-300'
+                        }`}
+                      >
+                        <div className="aspect-square rounded-lg bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center">
+                          <img
+                            src={resolveMediaAssetUrl(item.url)}
+                            alt={item.filename}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div className="text-[11px] font-medium text-slate-700 truncate" title={item.filename}>
+                          {item.filename}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onChange(item.url);
+                            setLastDriveUrl(item.driveUrl || '');
+                            setUploadErr('');
+                            setGalleryOpen(false);
+                          }}
+                          className={`w-full px-2.5 py-1.5 text-[11px] font-semibold text-white rounded-lg cursor-pointer ${
+                            isSelected
+                              ? 'bg-emerald-600 hover:bg-emerald-700'
+                              : 'bg-indigo-600 hover:bg-indigo-700'
+                          }`}
+                        >
+                          {isSelected ? 'Terpilih' : 'Pilih'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -2647,9 +2855,9 @@ Acak Soal: T`}</pre>
                     </div>
                     {s.XGambarTanya && (
                       <div className="mt-3">
-                        {isPreviewableImageUrl(s.XGambarTanya) ? (
+                        {isPreviewableImageUrl(resolveMediaAssetUrl(s.XGambarTanya)) ? (
                           <img
-                            src={s.XGambarTanya}
+                            src={resolveMediaAssetUrl(s.XGambarTanya)}
                             alt={`Gambar soal ${s.XNomerSoal}`}
                             referrerPolicy="no-referrer"
                             className="max-h-40 max-w-full rounded-xl border border-slate-200 bg-white object-contain"
@@ -2691,9 +2899,9 @@ Acak Soal: T`}</pre>
                                 {isKey && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />}
                               </span>
                               {img &&
-                                (isPreviewableImageUrl(img) ? (
+                                (isPreviewableImageUrl(resolveMediaAssetUrl(img)) ? (
                                   <img
-                                    src={img}
+                                    src={resolveMediaAssetUrl(img)}
                                     alt={`Gambar opsi ${String.fromCharCode(64 + n)}`}
                                     referrerPolicy="no-referrer"
                                     className="max-h-24 max-w-[200px] rounded-lg border border-slate-200 bg-white object-contain"

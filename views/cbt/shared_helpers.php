@@ -180,9 +180,18 @@ if (!function_exists('cbtRenderKopLine')) {
             '<tbody class="divide-y divide-slate-100">' . $body . '</tbody></table></div>';
     }
 
-    function cbtIsRenderableMediaUrl(?string $raw): bool
+    function cbtNormalizeMediaSrc(?string $raw): string
     {
         $u = trim((string)($raw ?? ''));
+        if ($u === '') {
+            return '';
+        }
+        return function_exists('normalizeMediaUrl') ? normalizeMediaUrl($u) : $u;
+    }
+
+    function cbtIsRenderableMediaUrl(?string $raw): bool
+    {
+        $u = cbtNormalizeMediaSrc($raw);
         if ($u === '') {
             return false;
         }
@@ -200,7 +209,7 @@ if (!function_exists('cbtRenderKopLine')) {
 
     function cbtRenderMediaBlockHtml(?string $rawUrl, string $kind = 'image', string $cls = 'max-h-72 max-w-full rounded-xl border border-slate-200 bg-white object-contain'): string
     {
-        $url = trim((string)($rawUrl ?? ''));
+        $url = cbtNormalizeMediaSrc($rawUrl);
         if ($url === '' || !cbtIsRenderableMediaUrl($url)) {
             return '';
         }
@@ -210,7 +219,7 @@ if (!function_exists('cbtRenderKopLine')) {
         if ($kind === 'video') {
             return '<div class="bg-slate-900 rounded-xl overflow-hidden max-w-xl"><video controls preload="metadata" src="' . e($url) . '" class="w-full max-h-80"></video></div>';
         }
-        return '<img src="' . e($url) . '" alt="Lampiran soal" loading="lazy" class="' . e($cls) . '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';">' .
+        return '<img src="' . e($url) . '" alt="Lampiran soal" loading="lazy" referrerpolicy="no-referrer" class="' . e($cls) . '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';">' .
             '<span style="display:none" class="items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs text-slate-500 font-mono">' . e($url) . '</span>';
     }
 
@@ -237,8 +246,20 @@ if (!function_exists('cbtRenderKopLine')) {
     }
   }
 
-  function isSafeMediaUrl(raw) {
+  function normalizeMediaUrlJs(raw) {
     const u = String(raw || '').trim();
+    if (!u) return '';
+    const mExp = u.match(/^(?:\.?\/)?(?:sekolahku\/)?api\/media-library\/drive\/([A-Za-z0-9_-]{10,120})$/i);
+    if (mExp && mExp[1]) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(mExp[1]);
+    const mPhp = u.match(/^(?:\.?\/)?(?:sekolahku\/)?api\.php\?[^#]*action=media_drive_file&id=([A-Za-z0-9_-]{10,120})$/i);
+    if (mPhp && mPhp[1]) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(mPhp[1]);
+    const mDrv = u.match(/^https?:\/\/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)|lh3\.googleusercontent\.com\/d\/)([A-Za-z0-9_-]{10,120})/i);
+    if (mDrv && mDrv[1]) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(mDrv[1]);
+    return u;
+  }
+
+  function isSafeMediaUrl(raw) {
+    const u = normalizeMediaUrlJs(raw);
     if (!u) return false;
     const low = u.toLowerCase();
     if (low.startsWith('javascript:') || low.startsWith('vbscript:') || low.startsWith('file:')) return false;
@@ -248,7 +269,7 @@ if (!function_exists('cbtRenderKopLine')) {
   }
 
   function renderMediaBlock(rawUrl, kind, cls) {
-    const url = String(rawUrl || '').trim();
+    const url = normalizeMediaUrlJs(rawUrl);
     if (!url || !isSafeMediaUrl(url)) return '';
     if (kind === 'audio') {
       return '<div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5"><audio controls preload="metadata" src="' + esc(url) + '" class="w-full max-w-md h-9"></audio></div>';
@@ -256,7 +277,7 @@ if (!function_exists('cbtRenderKopLine')) {
     if (kind === 'video') {
       return '<div class="bg-slate-900 rounded-xl overflow-hidden max-w-xl"><video controls preload="metadata" src="' + esc(url) + '" class="w-full max-h-80"></video></div>';
     }
-    return '<img src="' + esc(url) + '" alt="Lampiran soal" loading="lazy" class="' + (cls || 'max-h-72 max-w-full rounded-xl border border-slate-200 bg-white object-contain') + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';">' +
+    return '<img src="' + esc(url) + '" alt="Lampiran soal" loading="lazy" referrerpolicy="no-referrer" class="' + (cls || 'max-h-72 max-w-full rounded-xl border border-slate-200 bg-white object-contain') + '" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';">' +
       '<span style="display:none" class="items-center gap-1.5 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg text-xs text-slate-500 font-mono">' + esc(url) + '</span>';
   }
 
@@ -677,6 +698,7 @@ if (!function_exists('cbtRenderKopLine')) {
   window.CBT_APP = {
     esc: esc,
     refreshIcons: refreshIcons,
+    normalizeMediaUrl: normalizeMediaUrlJs,
     isSafeMediaUrl: isSafeMediaUrl,
     renderMediaBlock: renderMediaBlock,
     renderMathText: renderMathText,

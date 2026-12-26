@@ -36,9 +36,13 @@ if (!function_exists('cbt2SanitizeQuestionHtml')) {
                 return '';
             }
             $src = trim((string)(($sm[1] ?? '') !== '' ? $sm[1] : ($sm[2] ?? '')));
+            if (function_exists('normalizeMediaUrl')) {
+                $src = normalizeMediaUrl($src);
+            }
             $isSafe = preg_match('#^data:image/(png|jpeg|jpg|gif|webp|bmp);base64,[A-Za-z0-9+/=\s]+$#i', $src) === 1
                 || preg_match('#^https?://[^\s"\']+$#i', $src) === 1
-                || preg_match('#^/(?:assets|cbt2|api/media-library|public)/[^\s"\']+$#i', $src) === 1;
+                || preg_match('#^/(?:assets|cbt2|api/media-library|public)/[^\s"\']+$#i', $src) === 1
+                || preg_match('#^(?:\.?/)?(?:sekolahku/)?api\.php\?action=media_drive_file&id=[A-Za-z0-9_-]+$#i', $src) === 1;
             if (!$isSafe) {
                 return '';
             }
@@ -48,7 +52,7 @@ if (!function_exists('cbt2SanitizeQuestionHtml')) {
                 $alt = ' alt="' . htmlspecialchars($altText, ENT_QUOTES, 'UTF-8') . '"';
             }
             $cleanSrc = htmlspecialchars((string)preg_replace('/\s+/', '', $src), ENT_QUOTES, 'UTF-8');
-            return '<img src="' . $cleanSrc . '"' . $alt . ' class="max-w-full h-auto rounded my-1" />';
+            return '<img src="' . $cleanSrc . '"' . $alt . ' referrerpolicy="no-referrer" class="max-w-full h-auto rounded my-1" />';
         }, $raw) ?? $raw;
 
         return trim($raw);
@@ -436,9 +440,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $cbt2IsStaff) {
             if ($val === '') {
                 return null;
             }
+            if (function_exists('normalizeMediaUrl')) {
+                $val = normalizeMediaUrl($val);
+            }
             if (
                 preg_match('#^data:image/(png|jpe?g|gif|webp|bmp|svg\+xml);base64,#i', $val) === 1
                 || preg_match('#^https?://#i', $val) === 1
+                || preg_match('#^api\.php\?[^\#]*action=media_drive_file&id=[A-Za-z0-9_-]{10,120}$#i', $val) === 1
+                || str_starts_with($val, 'assets/')
                 || str_starts_with($val, '/')
             ) {
                 return $val;
@@ -970,7 +979,12 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
           $j = max(1, min(5, (int)($s['jenis'] ?? 1)));
           $jm = $jenisMeta[$j];
           $soalSafeHtml = cbt2SanitizeQuestionHtml((string)($s['soal'] ?? ''));
-          $fileImg = trim((string)($s['file'] ?? ''));
+          $fileImg = function_exists('normalizeMediaUrl') ? normalizeMediaUrl((string)($s['file'] ?? '')) : trim((string)($s['file'] ?? ''));
+          $fileOptA = function_exists('normalizeMediaUrl') ? normalizeMediaUrl((string)($s['file_a'] ?? '')) : trim((string)($s['file_a'] ?? ''));
+          $fileOptB = function_exists('normalizeMediaUrl') ? normalizeMediaUrl((string)($s['file_b'] ?? '')) : trim((string)($s['file_b'] ?? ''));
+          $fileOptC = function_exists('normalizeMediaUrl') ? normalizeMediaUrl((string)($s['file_c'] ?? '')) : trim((string)($s['file_c'] ?? ''));
+          $fileOptD = function_exists('normalizeMediaUrl') ? normalizeMediaUrl((string)($s['file_d'] ?? '')) : trim((string)($s['file_d'] ?? ''));
+          $fileOptE = function_exists('normalizeMediaUrl') ? normalizeMediaUrl((string)($s['file_e'] ?? '')) : trim((string)($s['file_e'] ?? ''));
           $kompKeys = [];
           $jodohData = null;
           if ($j === 2) {
@@ -998,11 +1012,11 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
               'opsi_c' => (string)($s['opsi_c'] ?? ''),
               'opsi_d' => (string)($s['opsi_d'] ?? ''),
               'opsi_e' => (string)($s['opsi_e'] ?? ''),
-              'file_a' => (string)($s['file_a'] ?? ''),
-              'file_b' => (string)($s['file_b'] ?? ''),
-              'file_c' => (string)($s['file_c'] ?? ''),
-              'file_d' => (string)($s['file_d'] ?? ''),
-              'file_e' => (string)($s['file_e'] ?? ''),
+              'file_a' => $fileOptA,
+              'file_b' => $fileOptB,
+              'file_c' => $fileOptC,
+              'file_d' => $fileOptD,
+              'file_e' => $fileOptE,
               'jawaban' => (string)($s['jawaban'] ?? ''),
               'tampilkan' => (int)($s['tampilkan'] ?? 1),
           ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8');
@@ -1060,7 +1074,7 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
                 foreach (['A', 'B', 'C', 'D', 'E'] as $optL) {
                     $low = strtolower($optL);
                     $ov = trim((string)($s['opsi_' . $low] ?? ''));
-                    $oimg = trim((string)($s['file_' . $low] ?? ''));
+                    $oimg = normalizeMediaUrl((string)($s['file_' . $low] ?? ''));
                     if ($ov !== '' || $oimg !== '') {
                         $optsWithContent[] = ['letter' => $optL, 'val' => $ov, 'img' => $oimg];
                     }
@@ -1217,25 +1231,42 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label class="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
                   <i data-lucide="image-plus" class="w-3.5 h-3.5 text-teal-700"></i>
-                  <span>Gambar Soal / Stimulus (Opsional)</span>
+                  <span>Gambar Soal / Stimulus (Google Drive)</span>
                 </label>
-                <label class="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors">
-                  <i data-lucide="upload" class="w-3 h-3"></i>
-                  <span>Upload Gambar</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="cbt2HandleImageUpload(this, 'cbt2SoalFileInput', 'cbt2SoalFilePreviewWrap', 'cbt2SoalFilePreview')">
-                </label>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="cbt2OpenDriveGallery('cbt2SoalFileInput', 'cbt2SoalFilePreviewWrap', 'cbt2SoalFilePreview', 'Gambar Soal / Stimulus')"
+                          class="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors">
+                    <i data-lucide="folder-open" class="w-3 h-3"></i>
+                    <span>Galeri Drive</span>
+                  </button>
+                  <label class="px-2.5 py-1 text-[11px] font-semibold bg-teal-600 hover:bg-teal-700 text-white border border-teal-600 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors">
+                    <i data-lucide="upload" class="w-3 h-3"></i>
+                    <span class="cbt2-upload-btn-label">Upload ke Drive</span>
+                    <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="cbt2HandleImageUpload(this, 'cbt2SoalFileInput', 'cbt2SoalFilePreviewWrap', 'cbt2SoalFilePreview')">
+                  </label>
+                </div>
               </div>
-              <div id="cbt2ImgUploadErr" class="hidden text-[11px] text-rose-600 font-medium"></div>
+              <div id="cbt2ImgUploadErr" class="hidden text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 font-medium"></div>
               <div class="flex items-center gap-2">
                 <input type="text" name="file" id="cbt2SoalFileInput" value="<?= e((string)($editingSoal['file'] ?? '')) ?>"
                        oninput="cbt2SyncImagePreview('cbt2SoalFileInput', 'cbt2SoalFilePreviewWrap', 'cbt2SoalFilePreview')"
-                       placeholder="Atau tempel URL gambar soal (https://...)"
+                       placeholder="URL gambar Google Drive atau tempel tautan https://..."
                        class="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:border-teal-500 outline-none">
                 <button type="button" id="cbt2SoalFileRemoveBtn" onclick="cbt2ClearImageField('cbt2SoalFileInput', 'cbt2SoalFilePreviewWrap', 'cbt2SoalFilePreview')"
                         class="hidden px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg cursor-pointer shrink-0">Hapus</button>
               </div>
-              <div id="cbt2SoalFilePreviewWrap" class="hidden pt-1">
+              <div id="cbt2SoalFilePreviewWrap" class="hidden pt-1 flex-wrap items-center gap-3">
                 <img id="cbt2SoalFilePreview" src="" alt="Pratinjau Gambar Soal" class="max-h-44 rounded-lg border border-slate-200 bg-white object-contain" referrerpolicy="no-referrer">
+                <div id="cbt2SoalFileDriveBadge" class="hidden flex-col gap-1 text-[11px]">
+                  <span class="inline-flex items-center gap-1 font-medium text-emerald-700">
+                    <i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Tersimpan di Google Drive</span>
+                  </span>
+                  <a id="cbt2SoalFileDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-indigo-600 hover:underline font-medium">
+                    <span>Buka di Drive</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -1271,10 +1302,15 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
                       <span class="font-serif font-bold">&#931;</span>
                       <span class="hidden sm:inline">Rumus</span>
                     </button>
-                    <label class="px-2 py-1.5 text-[11px] font-semibold bg-slate-50 hover:bg-teal-50 text-teal-700 border border-slate-300 hover:border-teal-300 rounded-lg inline-flex items-center gap-1 cursor-pointer shrink-0" title="Upload gambar Opsi <?= $optL ?>">
+                    <button type="button" onclick="cbt2OpenDriveGallery('cbt2OpsiFileInput<?= $optL ?>', 'cbt2OpsiFileWrap<?= $optL ?>', 'cbt2OpsiFilePreview<?= $optL ?>', 'Gambar Opsi <?= $optL ?>')"
+                            class="px-2 py-1.5 text-[11px] font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg inline-flex items-center gap-1 cursor-pointer shrink-0" title="Pilih gambar Opsi <?= $optL ?> dari Google Drive">
+                      <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
+                      <span class="hidden md:inline">Galeri</span>
+                    </button>
+                    <label class="px-2 py-1.5 text-[11px] font-semibold bg-slate-50 hover:bg-teal-50 text-teal-700 border border-slate-300 hover:border-teal-300 rounded-lg inline-flex items-center gap-1 cursor-pointer shrink-0" title="Upload gambar Opsi <?= $optL ?> ke Google Drive">
                       <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-                      <span class="hidden sm:inline">Gambar</span>
-                      <input type="file" accept="image/*" class="hidden" onchange="cbt2HandleImageUpload(this, 'cbt2OpsiFileInput<?= $optL ?>', 'cbt2OpsiFileWrap<?= $optL ?>', 'cbt2OpsiFilePreview<?= $optL ?>')">
+                      <span class="hidden sm:inline cbt2-upload-btn-label">Upload</span>
+                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="cbt2HandleImageUpload(this, 'cbt2OpsiFileInput<?= $optL ?>', 'cbt2OpsiFileWrap<?= $optL ?>', 'cbt2OpsiFilePreview<?= $optL ?>')">
                     </label>
                     <input type="hidden" name="file_<?= $low ?>" id="cbt2OpsiFileInput<?= $optL ?>" value="<?= e($optImg) ?>">
                   </div>
@@ -1283,10 +1319,16 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
                     <div id="cbt2OpsiPreview<?= $optL ?>"></div>
                   </div>
 
-                  <div id="cbt2OpsiFileWrap<?= $optL ?>" class="hidden ml-6 items-center gap-2.5">
+                  <div id="cbt2OpsiFileWrap<?= $optL ?>" class="hidden ml-6 flex-wrap items-center gap-2.5">
                     <img id="cbt2OpsiFilePreview<?= $optL ?>" src="" alt="Pratinjau Opsi <?= $optL ?>" class="max-h-24 rounded-lg border border-slate-200 bg-slate-50 object-contain" referrerpolicy="no-referrer">
-                    <button type="button" onclick="cbt2ClearImageField('cbt2OpsiFileInput<?= $optL ?>', 'cbt2OpsiFileWrap<?= $optL ?>', 'cbt2OpsiFilePreview<?= $optL ?>')"
-                            class="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg cursor-pointer">Hapus Gambar</button>
+                    <div class="flex flex-col gap-1">
+                      <span id="cbt2OpsiFileDriveBadge<?= $optL ?>" class="hidden items-center gap-1 text-[10px] font-medium text-emerald-700">
+                        <i data-lucide="cloud" class="w-3 h-3 shrink-0"></i>
+                        <span>Google Drive</span>
+                      </span>
+                      <button type="button" onclick="cbt2ClearImageField('cbt2OpsiFileInput<?= $optL ?>', 'cbt2OpsiFileWrap<?= $optL ?>', 'cbt2OpsiFilePreview<?= $optL ?>')"
+                              class="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg cursor-pointer">Hapus Gambar</button>
+                    </div>
                   </div>
                 </div>
               <?php endforeach; ?>
@@ -1362,6 +1404,48 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
               <button type="submit" class="px-4 py-2 text-xs font-bold bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white rounded-xl shadow-sm cursor-pointer">Simpan Soal</button>
             </div>
           </form>
+        </div>
+      </div>
+
+      <!-- Galeri Folder Tersimpan (Google Drive) Modal -->
+      <div id="cbt2DriveGalleryModal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) cbt2CloseDriveGallery()">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+          <div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-600 text-white flex items-center justify-between gap-3 shrink-0">
+            <div class="min-w-0">
+              <h3 class="text-sm font-bold truncate">Galeri Folder Tersimpan (Google Drive)</h3>
+              <p class="text-[11px] text-white/90 truncate font-mono">
+                Folder ID: <span id="cbt2DriveFolderLabel">1pva09Oxkjqdni4xorx6DF5vox6Hv3XIf</span> &middot; <span id="cbt2DriveTargetLabel">Gambar Soal</span>
+              </p>
+            </div>
+            <button type="button" onclick="cbt2CloseDriveGallery()" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0" aria-label="Tutup galeri">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <a id="cbt2DriveOpenLink" href="https://drive.google.com/drive/folders/1pva09Oxkjqdni4xorx6DF5vox6Hv3XIf" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg transition-colors">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>Buka Drive</span>
+              </a>
+              <button type="button" onclick="cbt2LoadDriveGallery()"
+                      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg cursor-pointer">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Muat Ulang</span>
+              </button>
+            </div>
+            <label id="cbt2DriveUploadBtnWrap" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg cursor-pointer transition-colors">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span id="cbt2DriveUploadBtnText">Upload Gambar Baru</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="cbt2HandleModalDriveUpload(this)">
+            </label>
+          </div>
+          <div class="p-5 overflow-y-auto flex-1 space-y-3">
+            <div id="cbt2DriveGalleryNotice" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800"></div>
+            <div id="cbt2DriveGalleryError" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>
+            <div id="cbt2DriveGalleryStatus" class="hidden py-10 text-center text-xs text-slate-500"></div>
+            <div id="cbt2DriveGalleryGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </div>
         </div>
       </div>
     <?php endif; ?>
@@ -2592,25 +2676,72 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
     }
   }
 
+  function extractDriveFileId(raw) {
+    var s = String(raw || '').trim();
+    var m1 = s.match(/[?&]id=([A-Za-z0-9_-]{10,120})/i);
+    if (m1 && m1[1] && s.indexOf('media_drive_file') !== -1) return m1[1];
+    var m2 = s.match(/\/api\/media-library\/drive\/([A-Za-z0-9_-]{10,120})/i);
+    if (m2 && m2[1]) return m2[1];
+    var m3 = s.match(/^https?:\/\/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)|lh3\.googleusercontent\.com\/d\/)([A-Za-z0-9_-]{10,120})/i);
+    if (m3 && m3[1]) return m3[1];
+    return '';
+  }
+
+  function normalizeCbt2MediaPreviewUrl(raw) {
+    var s = String(raw || '').trim();
+    if (!s) return '';
+    var dId = extractDriveFileId(s);
+    if (dId) return 'api.php?action=media_drive_file&id=' + encodeURIComponent(dId);
+    return s;
+  }
+
   window.cbt2SyncImagePreview = function (inputId, wrapId, imgId) {
     var inp = document.getElementById(inputId);
     var wrap = document.getElementById(wrapId);
     var img = document.getElementById(imgId);
     var removeBtn = inputId === 'cbt2SoalFileInput' ? document.getElementById('cbt2SoalFileRemoveBtn') : null;
     if (!inp || !wrap || !img) return;
-    var val = (inp.value || '').trim();
+    var val = normalizeCbt2MediaPreviewUrl(inp.value || '');
+    var driveId = extractDriveFileId(val);
     if (val) {
       img.src = val;
       wrap.classList.remove('hidden');
-      if (wrap.id.indexOf('cbt2OpsiFileWrap') === 0) {
-        wrap.classList.add('flex');
-      }
+      wrap.classList.add('flex');
       if (removeBtn) removeBtn.classList.remove('hidden');
+      if (inputId === 'cbt2SoalFileInput') {
+        var badge = document.getElementById('cbt2SoalFileDriveBadge');
+        var lnk = document.getElementById('cbt2SoalFileDriveLink');
+        if (badge) {
+          badge.classList.toggle('hidden', !driveId);
+          badge.classList.toggle('flex', Boolean(driveId));
+        }
+        if (lnk && driveId) {
+          lnk.href = 'https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/view';
+        }
+      } else if (inputId.indexOf('cbt2OpsiFileInput') === 0) {
+        var optLetter = inputId.replace('cbt2OpsiFileInput', '');
+        var optBadge = document.getElementById('cbt2OpsiFileDriveBadge' + optLetter);
+        if (optBadge) {
+          optBadge.classList.toggle('hidden', !driveId);
+          optBadge.classList.toggle('inline-flex', Boolean(driveId));
+        }
+      }
     } else {
       img.src = '';
       wrap.classList.add('hidden');
       wrap.classList.remove('flex');
       if (removeBtn) removeBtn.classList.add('hidden');
+      if (inputId === 'cbt2SoalFileInput') {
+        var badgeOff = document.getElementById('cbt2SoalFileDriveBadge');
+        if (badgeOff) { badgeOff.classList.add('hidden'); badgeOff.classList.remove('flex'); }
+      } else if (inputId.indexOf('cbt2OpsiFileInput') === 0) {
+        var optLetterOff = inputId.replace('cbt2OpsiFileInput', '');
+        var optBadgeOff = document.getElementById('cbt2OpsiFileDriveBadge' + optLetterOff);
+        if (optBadgeOff) { optBadgeOff.classList.add('hidden'); optBadgeOff.classList.remove('inline-flex'); }
+      }
+    }
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch (_) {}
     }
   };
 
@@ -2621,32 +2752,228 @@ $resolveGuruName = static function (int $gid) use ($cbt2GuruMap, $waliGuruOption
     window.cbt2SyncImagePreview(inputId, wrapId, imgId);
   };
 
-  window.cbt2HandleImageUpload = function (fileInput, targetInputId, wrapId, imgId) {
+  function cbt2ReadFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function (ev) {
+        var res = ev && ev.target ? String(ev.target.result || '') : '';
+        if (!res) reject(new Error('Gagal membaca file gambar.'));
+        else resolve(res);
+      };
+      reader.onerror = function () {
+        reject(new Error('Gagal membaca file gambar yang dipilih.'));
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function cbt2UploadFileToDrive(file, prefix) {
+    var allowed = /^image\/(png|jpeg|jpg|webp|gif)$/i;
+    if (!allowed.test(file.type || '') && !/\.(png|jpe?g|webp|gif)$/i.test(file.name || '')) {
+      throw new Error('Format gambar harus PNG, JPG, WEBP, atau GIF.');
+    }
+    if (file.size > 4.5 * 1024 * 1024) {
+      throw new Error('Ukuran gambar maksimal 4,5 MB.');
+    }
+    var dataUrl = await cbt2ReadFileAsDataUrl(file);
+    var safeName = (prefix + '_' + (file.name || 'gambar.png')).replace(/[^a-zA-Z0-9._-]+/g, '_');
+    if (typeof SKSD === 'undefined' || !SKSD || typeof SKSD.post !== 'function') {
+      throw new Error('Helper API upload Google Drive belum siap.');
+    }
+    var res = await SKSD.post('media_upload', {
+      filename: safeName,
+      dataUrl: dataUrl,
+      category: 'cbt2',
+    });
+    if (!res || !res.ok || !res.item || !res.item.url) {
+      throw new Error((res && res.error) || 'Gagal mengunggah gambar ke Google Drive.');
+    }
+    return res.item;
+  }
+
+  window.cbt2HandleImageUpload = async function (fileInput, targetInputId, wrapId, imgId) {
     showImgUploadError('');
     if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
     var file = fileInput.files[0];
     fileInput.value = '';
-    if (!file.type || file.type.indexOf('image/') !== 0) {
-      showImgUploadError('Format file harus berupa gambar (PNG, JPG, GIF, WebP, atau SVG).');
-      return;
+    var lblWrap = fileInput.closest ? fileInput.closest('label') : null;
+    var lblText = lblWrap ? lblWrap.querySelector('.cbt2-upload-btn-label') : null;
+    var prevText = lblText ? lblText.textContent : '';
+    if (lblWrap) lblWrap.classList.add('opacity-60', 'pointer-events-none');
+    if (lblText) lblText.textContent = 'Mengunggah...';
+    try {
+      var prefix = targetInputId === 'cbt2SoalFileInput' ? 'cbt2_soal' : 'cbt2_opsi';
+      var item = await cbt2UploadFileToDrive(file, prefix);
+      var target = document.getElementById(targetInputId);
+      if (target) target.value = item.url;
+      window.cbt2SyncImagePreview(targetInputId, wrapId, imgId);
+    } catch (err) {
+      showImgUploadError((err && err.message) || 'Gagal mengunggah gambar ke Google Drive.');
+    } finally {
+      if (lblWrap) lblWrap.classList.remove('opacity-60', 'pointer-events-none');
+      if (lblText) lblText.textContent = prevText;
     }
-    if (file.size > 3 * 1024 * 1024) {
-      showImgUploadError('Ukuran gambar maksimal 3 MB agar soal cepat dimuat peserta ujian.');
-      return;
+  };
+
+  // 5b. Google Drive Gallery Picker Modal
+  var cbt2DriveState = {
+    inputId: '',
+    wrapId: '',
+    imgId: '',
+    items: [],
+  };
+
+  function cbt2SetDriveBox(id, msg) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (!msg) {
+      el.textContent = '';
+      el.classList.add('hidden');
+    } else {
+      el.textContent = msg;
+      el.classList.remove('hidden');
     }
-    var reader = new FileReader();
-    reader.onload = function (ev) {
-      var dataUrl = ev && ev.target ? ev.target.result : '';
-      if (typeof dataUrl === 'string' && dataUrl) {
-        var target = document.getElementById(targetInputId);
-        if (target) target.value = dataUrl;
-        window.cbt2SyncImagePreview(targetInputId, wrapId, imgId);
+  }
+
+  function cbt2RenderDriveGalleryGrid() {
+    var statusEl = document.getElementById('cbt2DriveGalleryStatus');
+    var gridEl = document.getElementById('cbt2DriveGalleryGrid');
+    if (!gridEl) return;
+    var curInp = document.getElementById(cbt2DriveState.inputId);
+    var curVal = curInp ? String(curInp.value || '').trim() : '';
+    gridEl.innerHTML = '';
+    if (!cbt2DriveState.items || cbt2DriveState.items.length === 0) {
+      gridEl.classList.add('hidden');
+      if (statusEl) {
+        statusEl.textContent = 'Belum ada gambar tersimpan di folder Google Drive ini.';
+        statusEl.classList.remove('hidden');
       }
-    };
-    reader.onerror = function () {
-      showImgUploadError('Gagal membaca file gambar yang dipilih.');
-    };
-    reader.readAsDataURL(file);
+      return;
+    }
+    if (statusEl) statusEl.classList.add('hidden');
+    gridEl.classList.remove('hidden');
+    cbt2DriveState.items.forEach(function (item) {
+      var itemUrl = String(item.url || '');
+      var isSelected = curVal !== '' && curVal === itemUrl;
+      var card = document.createElement('div');
+      card.className = 'rounded-xl border p-2 flex flex-col gap-2 bg-white transition-all ' + (
+        isSelected ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-200 hover:border-indigo-300'
+      );
+      var imgWrap = document.createElement('div');
+      imgWrap.className = 'aspect-square rounded-lg bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center';
+      var img = document.createElement('img');
+      img.src = itemUrl;
+      img.alt = String(item.filename || 'Gambar Drive');
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.className = 'w-full h-full object-contain';
+      imgWrap.appendChild(img);
+
+      var nameEl = document.createElement('div');
+      nameEl.className = 'text-[11px] font-medium text-slate-700 truncate';
+      nameEl.title = String(item.filename || '');
+      nameEl.textContent = String(item.filename || 'gambar');
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full px-2.5 py-1.5 text-[11px] font-semibold text-white rounded-lg cursor-pointer ' + (
+        isSelected ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'
+      );
+      btn.textContent = isSelected ? 'Terpilih' : 'Pilih';
+      btn.onclick = function () {
+        var target = document.getElementById(cbt2DriveState.inputId);
+        if (target) target.value = itemUrl;
+        window.cbt2SyncImagePreview(cbt2DriveState.inputId, cbt2DriveState.wrapId, cbt2DriveState.imgId);
+        window.cbt2CloseDriveGallery();
+      };
+
+      card.appendChild(imgWrap);
+      card.appendChild(nameEl);
+      card.appendChild(btn);
+      gridEl.appendChild(card);
+    });
+  }
+
+  window.cbt2LoadDriveGallery = async function () {
+    var statusEl = document.getElementById('cbt2DriveGalleryStatus');
+    var gridEl = document.getElementById('cbt2DriveGalleryGrid');
+    if (statusEl) {
+      statusEl.textContent = 'Memuat gambar dari Google Drive...';
+      statusEl.classList.remove('hidden');
+    }
+    if (gridEl) gridEl.classList.add('hidden');
+    cbt2SetDriveBox('cbt2DriveGalleryError', '');
+    cbt2SetDriveBox('cbt2DriveGalleryNotice', '');
+    try {
+      var res;
+      try {
+        res = await SKSD.get('media_list', { _t: String(Date.now()) });
+      } catch (getErr) {
+        var errMsg = String((getErr && getErr.message) || '');
+        if (/metode http|405|method not allowed/i.test(errMsg)) {
+          res = await SKSD.post('media_list', {});
+        } else {
+          throw getErr;
+        }
+      }
+      if (res && res.driveFolderId) {
+        var fEl = document.getElementById('cbt2DriveFolderLabel');
+        var lnkEl = document.getElementById('cbt2DriveOpenLink');
+        if (fEl) fEl.textContent = res.driveFolderId;
+        if (lnkEl) lnkEl.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(res.driveFolderId);
+      }
+      if (res && res.message) {
+        cbt2SetDriveBox('cbt2DriveGalleryNotice', res.message);
+      }
+      cbt2DriveState.items = Array.isArray(res && res.items) ? res.items : [];
+      cbt2RenderDriveGalleryGrid();
+    } catch (err) {
+      if (statusEl) statusEl.classList.add('hidden');
+      cbt2SetDriveBox('cbt2DriveGalleryError', (err && err.message) || 'Gagal memuat galeri Google Drive.');
+    }
+  };
+
+  window.cbt2OpenDriveGallery = function (inputId, wrapId, imgId, label) {
+    cbt2DriveState.inputId = inputId;
+    cbt2DriveState.wrapId = wrapId;
+    cbt2DriveState.imgId = imgId;
+    var lblEl = document.getElementById('cbt2DriveTargetLabel');
+    if (lblEl) lblEl.textContent = label || 'Gambar Soal';
+    var modal = document.getElementById('cbt2DriveGalleryModal');
+    if (modal) modal.classList.remove('hidden');
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      try { window.lucide.createIcons(); } catch (_) {}
+    }
+    window.cbt2LoadDriveGallery();
+  };
+
+  window.cbt2CloseDriveGallery = function () {
+    var modal = document.getElementById('cbt2DriveGalleryModal');
+    if (modal) modal.classList.add('hidden');
+  };
+
+  window.cbt2HandleModalDriveUpload = async function (fileInput) {
+    if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
+    var file = fileInput.files[0];
+    fileInput.value = '';
+    var btnWrap = document.getElementById('cbt2DriveUploadBtnWrap');
+    var btnTxt = document.getElementById('cbt2DriveUploadBtnText');
+    if (btnWrap) btnWrap.classList.add('opacity-60', 'pointer-events-none');
+    if (btnTxt) btnTxt.textContent = 'Mengunggah...';
+    cbt2SetDriveBox('cbt2DriveGalleryError', '');
+    try {
+      var item = await cbt2UploadFileToDrive(file, 'cbt2_soal');
+      var target = document.getElementById(cbt2DriveState.inputId);
+      if (target) target.value = item.url;
+      window.cbt2SyncImagePreview(cbt2DriveState.inputId, cbt2DriveState.wrapId, cbt2DriveState.imgId);
+      await window.cbt2LoadDriveGallery();
+      window.cbt2CloseDriveGallery();
+    } catch (err) {
+      cbt2SetDriveBox('cbt2DriveGalleryError', (err && err.message) || 'Gagal mengunggah gambar ke Google Drive.');
+    } finally {
+      if (btnWrap) btnWrap.classList.remove('opacity-60', 'pointer-events-none');
+      if (btnTxt) btnTxt.textContent = 'Upload Gambar Baru';
+    }
   };
 
   // 6. Kelola Soal: Filters & Modal Create/Edit Soal

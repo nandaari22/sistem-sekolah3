@@ -7026,25 +7026,31 @@ async function startServer() {
       }
     }
 
-    try {
-      const publicUrl = `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w1600`;
-      const pubRes = await fetch(publicUrl, {
-        method: 'GET',
-        redirect: 'follow',
-        signal: AbortSignal.timeout(15000),
-      });
-      const ct = String(pubRes.headers.get('content-type') || '').toLowerCase();
-      if (pubRes.ok && ct.startsWith('image/')) {
-        const buffer = Buffer.from(await pubRes.arrayBuffer());
-        if (buffer.length > 0) {
-          writeCachedDriveMedia(fileId, ct.split(';')[0].trim(), buffer);
-          res.setHeader('Content-Type', ct.split(';')[0].trim());
-          res.setHeader('Cache-Control', 'public, max-age=3600');
-          return res.send(buffer);
+    const fallbackUrls = [
+      `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w1600`,
+      `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1600`,
+      `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`,
+    ];
+    for (const publicUrl of fallbackUrls) {
+      try {
+        const pubRes = await fetch(publicUrl, {
+          method: 'GET',
+          redirect: 'follow',
+          signal: AbortSignal.timeout(15000),
+        });
+        const ct = String(pubRes.headers.get('content-type') || '').toLowerCase();
+        if (pubRes.ok && ct.startsWith('image/')) {
+          const buffer = Buffer.from(await pubRes.arrayBuffer());
+          if (buffer.length > 0) {
+            writeCachedDriveMedia(fileId, ct.split(';')[0].trim(), buffer);
+            res.setHeader('Content-Type', ct.split(';')[0].trim());
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+            return res.send(buffer);
+          }
         }
+      } catch {
+        // try next fallback URL
       }
-    } catch {
-      // ignore fallback errors
     }
 
     return res.status(404).json({ error: 'Gambar tidak dapat dimuat dari Google Drive.' });

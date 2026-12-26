@@ -287,17 +287,17 @@ function handleCbt2ExamApi(string $action, string $method): bool
                 'jawaban_siswa' => (string)($ss['jawaban_siswa'] ?? ''),
                 'soal_end' => (int)($ss['soal_end'] ?? 0),
                 'soal_html' => (string)($s['soal'] ?? ''),
-                'file' => !empty($s['file']) ? (string)$s['file'] : null,
+                'file' => !empty($s['file']) ? normalizeMediaUrl((string)$s['file']) : null,
                 'opsi_a' => (string)($s['opsi_a'] ?? ''),
                 'opsi_b' => (string)($s['opsi_b'] ?? ''),
                 'opsi_c' => (string)($s['opsi_c'] ?? ''),
                 'opsi_d' => (string)($s['opsi_d'] ?? ''),
                 'opsi_e' => (string)($s['opsi_e'] ?? ''),
-                'file_a' => !empty($s['file_a']) ? (string)$s['file_a'] : null,
-                'file_b' => !empty($s['file_b']) ? (string)$s['file_b'] : null,
-                'file_c' => !empty($s['file_c']) ? (string)$s['file_c'] : null,
-                'file_d' => !empty($s['file_d']) ? (string)$s['file_d'] : null,
-                'file_e' => !empty($s['file_e']) ? (string)$s['file_e'] : null,
+                'file_a' => !empty($s['file_a']) ? normalizeMediaUrl((string)$s['file_a']) : null,
+                'file_b' => !empty($s['file_b']) ? normalizeMediaUrl((string)$s['file_b']) : null,
+                'file_c' => !empty($s['file_c']) ? normalizeMediaUrl((string)$s['file_c']) : null,
+                'file_d' => !empty($s['file_d']) ? normalizeMediaUrl((string)$s['file_d']) : null,
+                'file_e' => !empty($s['file_e']) ? normalizeMediaUrl((string)$s['file_e']) : null,
                 'jodohkan_data' => $jodData,
             ];
         }
@@ -392,15 +392,6 @@ function handleCbt2ExamApi(string $action, string $method): bool
         $nowMs = (int)round(microtime(true) * 1000);
         $hiddenParam = $body['hidden_since_ms'] ?? null;
         if ($hiddenParam === null || $hiddenParam === '') {
-            $prevHidden = isset($db['cbt_durasi_siswa'][$durIdx]['hidden_since_ms']) && is_numeric($db['cbt_durasi_siswa'][$durIdx]['hidden_since_ms'])
-                ? (int)$db['cbt_durasi_siswa'][$durIdx]['hidden_since_ms']
-                : 0;
-            if ($prevHidden > 0 && ($nowMs - $prevHidden) > 120000) {
-                $reason = 'HP sleep / layar nonaktif melebihi batas waktu 2 menit. Ujian dianggap selesai.';
-                $finished = cbt2AutoFinishDurasi($db, $db['cbt_durasi_siswa'][$durIdx], $reason);
-                cbt2SaveDb($db);
-                jsonResponse(array_merge(['ok' => true, 'autoFinished' => true], $finished));
-            }
             $db['cbt_durasi_siswa'][$durIdx]['hidden_since_ms'] = null;
         } elseif (empty($db['cbt_durasi_siswa'][$durIdx]['hidden_since_ms'])) {
             $clientMs = is_numeric($hiddenParam) ? (int)$hiddenParam : $nowMs;

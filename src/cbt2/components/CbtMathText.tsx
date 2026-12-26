@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { MathText, hasMathFormula } from '../../components/cbt/MathText';
+import { resolveMediaAssetUrl } from '../../utils/loginDefaults';
 import type { Cbt2Database, MasterGuru } from '../types/cbt2';
 
 export interface WaliKelasOption {
@@ -30,6 +31,14 @@ export const MathRichContent: React.FC<{
     const el = containerRef.current;
     if (!el || !containsHtml) return;
     el.innerHTML = raw;
+    el.querySelectorAll('img').forEach((imgEl) => {
+      const orig = imgEl.getAttribute('src') || '';
+      const resolved = resolveMediaAssetUrl(orig);
+      if (resolved) {
+        imgEl.setAttribute('src', resolved);
+      }
+      imgEl.setAttribute('referrerpolicy', 'no-referrer');
+    });
     if (!containsMath) return;
 
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

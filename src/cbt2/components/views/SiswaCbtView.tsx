@@ -5,7 +5,6 @@ import {
   Flag,
   ArrowLeft,
   ArrowRight,
-  Grid,
   KeyRound,
   Play,
   ZoomIn,
@@ -22,6 +21,7 @@ import {
   Sparkles,
   Trophy,
   Award,
+  Grid,
 } from 'lucide-react';
 import type { AuthSession, CbtBankSoal, CbtDurasiSiswa, CbtJadwal, Cbt2Database, JodohkanData } from '../../types/cbt2';
 import { apiFetch, getCbt2Headers, getCbt2TabSessionId, resolveCbt2ApiUrl } from '../../lib/api';
@@ -33,8 +33,8 @@ import {
 } from '../../lib/jadwalSync';
 import { MathRichContent } from '../CbtMathText';
 import { MenjodohkanLineBoard } from '../MenjodohkanLineBoard';
+import { resolveMediaAssetUrl } from '../../../utils/loginDefaults';
 
-const HP_SLEEP_MAX_MS = 120_000;
 const EXAM_CHANNEL_NAME = 'cbt2_exam_channel';
 const EXAM_TAB_LOCK_KEY = 'cbt2.activeExamLock';
 
@@ -44,9 +44,13 @@ function isMobileDevice(): boolean {
   if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)) {
     return true;
   }
+  if (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1) {
+    return true;
+  }
   const coarsePointer =
     typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  return coarsePointer && navigator.maxTouchPoints > 0;
+  const minDim = Math.min(window.innerWidth || 0, window.screen?.width || 9999);
+  return coarsePointer && navigator.maxTouchPoints > 0 && minDim <= 1024;
 }
 
 function isSplitScreenViewport(): boolean {
@@ -79,6 +83,34 @@ function isSplitScreenViewport(): boolean {
 
 function getSleepStorageKey(siswaId: number, jadwalId: number): string {
   return `cbt2.hpSleep.${siswaId}.${jadwalId}`;
+}
+
+function getStudentExamQuestionCount(
+  db: Cbt2Database,
+  jadwal: CbtJadwal,
+  bank: CbtBankSoal | undefined,
+  siswaId?: number,
+  durasi?: CbtDurasiSiswa
+): number {
+  if (!bank) return 0;
+  if (siswaId && !(durasi?.status === 2 && jadwal.ulang === 1)) {
+    const assigned = db.cbt_soal_siswa.filter(
+      (s) => s.id_siswa === siswaId && s.id_jadwal === jadwal.id_jadwal
+    );
+    if (assigned.length > 0) return assigned.length;
+  }
+  const activeSoals = db.cbt_soal.filter(
+    (s) => s.bank_id === bank.id_bank && Number(s.tampilkan ?? 1) === 1
+  );
+  const pickCount = (avail: number, limit: number) =>
+    limit > 0 ? Math.min(limit, avail) : avail;
+  return (
+    pickCount(activeSoals.filter((s) => s.jenis === 1).length, Number(bank.tampil_pg || 0)) +
+    pickCount(activeSoals.filter((s) => s.jenis === 2).length, Number(bank.tampil_kompleks || 0)) +
+    pickCount(activeSoals.filter((s) => s.jenis === 3).length, Number(bank.tampil_jodohkan || 0)) +
+    pickCount(activeSoals.filter((s) => s.jenis === 4).length, Number(bank.tampil_isian || 0)) +
+    pickCount(activeSoals.filter((s) => s.jenis === 5).length, Number(bank.tampil_esai || 0))
+  );
 }
 
 interface SiswaCbtViewProps {
@@ -146,10 +178,10 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
     items: ExamQuestionItem[];
   } | null>(null);
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [showNavGrid, setShowNavGrid] = useState(false);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [fontScale, setFontScale] = useState(1);
+  const [showNavGrid, setShowNavGrid] = useState(false);
 
   const pageInstanceId = useMemo(
     () =>
@@ -239,29 +271,10 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
     [onRefresh, siswa]
   );
 
-  // Wall-clock timer + background HP sleep timeout (> 2 minutes)
+  // Wall-clock timer (HP sleep does not close the exam; only total exam duration expiry ends it)
   useEffect(() => {
     if (!activeExam || !siswa) return;
-    const sleepKey = getSleepStorageKey(siswa.id_siswa, activeExam.jadwal.id_jadwal);
     const timer = window.setInterval(() => {
-      const sleepStart =
-        hiddenSinceMsRef.current ??
-        (() => {
-          try {
-            const raw = window.localStorage.getItem(sleepKey);
-            return raw ? Number(raw) : null;
-          } catch {
-            return null;
-          }
-        })();
-      if (sleepStart && Date.now() - sleepStart > HP_SLEEP_MAX_MS) {
-        window.clearInterval(timer);
-        void handleFinishExam(
-          'HP sleep / layar nonaktif melebihi batas waktu 2 menit. Ujian dianggap selesai.'
-        );
-        return;
-      }
-
       const rem = Math.max(0, Math.ceil((examEndMsRef.current - Date.now()) / 1000));
       const totalDur = totalDurationSecRef.current || activeExam.jadwal.durasi_ujian * 60;
       setRemainingSeconds(rem);
@@ -424,42 +437,24 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
     const handleResumeFromSleepOrBackground = () => {
       if (!activeExamRef.current || finishingRef.current) return;
       const now = Date.now();
-      let sleepStartedAt = hiddenSinceMsRef.current;
-      if (!sleepStartedAt) {
-        try {
-          const saved = window.localStorage.getItem(sleepKey);
-          if (saved) sleepStartedAt = Number(saved);
-        } catch {
-          // ignore
-        }
-      }
-      if (!sleepStartedAt) return;
-      const awayMs = now - sleepStartedAt;
+      const hadSleep = Boolean(hiddenSinceMsRef.current);
       hiddenSinceMsRef.current = null;
       try {
         window.localStorage.removeItem(sleepKey);
       } catch {
         // ignore
       }
-      if (awayMs > HP_SLEEP_MAX_MS) {
-        void handleFinishExam(
-          'HP sleep / layar nonaktif melebihi batas waktu 2 menit. Ujian dianggap selesai.'
-        );
-        return;
-      }
       const rem = Math.max(0, Math.ceil((examEndMsRef.current - now) / 1000));
+      const totalDur = totalDurationSecRef.current || activeExamRef.current.jadwal.durasi_ujian * 60;
       setRemainingSeconds(rem);
+      setElapsedSeconds(Math.max(0, totalDur - rem));
       if (rem <= 0) {
         void handleFinishExam();
         return;
       }
-      if (awayMs > 2000) {
-        const secs = Math.max(1, Math.round(awayMs / 1000));
-        setExamWarningNotice(
-          `HP sempat sleep/nonaktif selama ${secs} detik. Batas waktu sleep maksimal hanya 2 menit agar soal tidak dianggap selesai.`
-        );
+      if (hadSleep) {
+        void syncSleepServer(null);
       }
-      void syncSleepServer(null);
     };
 
     const onVisibilityChange = () => {
@@ -481,7 +476,6 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
           } catch {
             // ignore
           }
-          void syncSleepServer(now);
         }
       } else if (mobile) {
         handleResumeFromSleepOrBackground();
@@ -499,7 +493,6 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
         } catch {
           // ignore
         }
-        void syncSleepServer(now);
       }
     };
 
@@ -593,6 +586,7 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
       hiddenSinceMsRef.current = null;
       setActiveExam(res);
       setCurrentIdx(0);
+      setShowNavGrid(false);
       setRemainingSeconds(remSec);
       setElapsedSeconds(alreadyElapsedSec);
       setConfirmJadwal(null);
@@ -940,14 +934,17 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
   if (activeExam) {
     const item = activeExam.items[currentIdx];
     const totalQ = activeExam.items.length;
-    const answeredCount = activeExam.items.filter((it) => it.jawaban_siswa && it.jawaban_siswa !== '' && it.jawaban_siswa !== '[]').length;
+    const answeredCount = activeExam.items.filter((it) => {
+      const val = String(it.jawaban_siswa || '').trim();
+      return val !== '' && val !== '[]' && val !== '{}';
+    }).length;
 
     const optionOrder = [
-      { key: 'A', alias: item.opsi_alias_a || 'A', text: item.opsi_a, image: item.file_a || '' },
-      { key: 'B', alias: item.opsi_alias_b || 'B', text: item.opsi_b, image: item.file_b || '' },
-      { key: 'C', alias: item.opsi_alias_c || 'C', text: item.opsi_c, image: item.file_c || '' },
-      { key: 'D', alias: item.opsi_alias_d || 'D', text: item.opsi_d, image: item.file_d || '' },
-      { key: 'E', alias: item.opsi_alias_e || 'E', text: item.opsi_e, image: item.file_e || '' },
+      { key: 'A', alias: item.opsi_alias_a || 'A', text: item.opsi_a, image: resolveMediaAssetUrl(item.file_a) },
+      { key: 'B', alias: item.opsi_alias_b || 'B', text: item.opsi_b, image: resolveMediaAssetUrl(item.file_b) },
+      { key: 'C', alias: item.opsi_alias_c || 'C', text: item.opsi_c, image: resolveMediaAssetUrl(item.file_c) },
+      { key: 'D', alias: item.opsi_alias_d || 'D', text: item.opsi_d, image: resolveMediaAssetUrl(item.file_d) },
+      { key: 'E', alias: item.opsi_alias_e || 'E', text: item.opsi_e, image: resolveMediaAssetUrl(item.file_e) },
     ].filter((o) => (o.text && o.text.trim() !== '') || (o.image && o.image.trim() !== ''));
 
     return (
@@ -973,14 +970,14 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
         {/* Top Exam Header */}
         <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <span className="px-2.5 py-0.5 bg-teal-700 text-white font-mono text-xs font-bold rounded-md tabular-nums">
                 Soal {currentIdx + 1} / {totalQ}
               </span>
               <span className="text-xs font-semibold text-slate-900">{activeExam.bank.bank_nama}</span>
             </div>
             <div className="text-[11px] text-slate-500">
-              Proteksi Ujian Aktif: Jangan pindah browser/tab baru, jangan split-screen (layar HP 2), batas HP sleep maks 2 menit.
+              Proteksi Ujian Aktif: Jangan pindah browser/tab baru &amp; jangan split-screen (layar HP 2). Sleep HP tidak menutup soal.
             </div>
           </div>
 
@@ -1013,7 +1010,7 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
               />
               {item.file && (
                 <img
-                  src={item.file}
+                  src={resolveMediaAssetUrl(item.file)}
                   alt="Gambar Soal"
                   className="max-h-72 rounded-xl border border-slate-200 bg-slate-50 object-contain"
                   referrerPolicy="no-referrer"
@@ -1284,24 +1281,38 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
 
           {showNavGrid && (
             <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-3.5 space-y-3">
-              <div className="text-xs font-semibold text-slate-900">Navigasi Nomor Soal</div>
-              <div className="grid grid-cols-5 gap-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                  Navigasi Nomor Soal
+                </div>
+                <span className="text-[11px] font-medium text-teal-700 tabular-nums">
+                  {answeredCount} / {totalQ} terjawab
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2 text-[11px] text-slate-600">
+                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-teal-600 inline-block" /> Dijawab</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-amber-400 inline-block" /> Ragu-ragu</span>
+                <span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-slate-200 inline-block" /> Belum</span>
+              </div>
+              <div className="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-1.5">
                 {activeExam.items.map((it, idx) => {
-                  const answered = it.jawaban_siswa && it.jawaban_siswa !== '' && it.jawaban_siswa !== '[]';
-                  const isCur = idx === currentIdx;
+                  const val = String(it.jawaban_siswa || '').trim();
+                  const answered = val !== '' && val !== '[]' && val !== '{}';
+                  const ragu = it.soal_end === 1;
+                  const active = idx === currentIdx;
                   return (
                     <button
                       key={it.id_soal_siswa}
                       type="button"
                       onClick={() => setCurrentIdx(idx)}
-                      className={`h-10 rounded-lg font-mono text-xs font-bold border cursor-pointer ${
-                        isCur
-                          ? 'ring-2 ring-teal-700 border-teal-700 bg-teal-50 text-teal-900'
-                          : it.soal_end === 1
-                          ? 'bg-amber-100 border-amber-400 text-amber-900'
+                      className={`h-9 rounded-lg text-xs font-bold font-mono border transition-all cursor-pointer ${
+                        active ? 'ring-2 ring-teal-700 ring-offset-1' : ''
+                      } ${
+                        ragu
+                          ? 'bg-amber-400 border-amber-500 text-slate-900'
                           : answered
-                          ? 'bg-teal-700 border-teal-700 text-white'
-                          : 'bg-white border-slate-300 text-slate-700'
+                          ? 'bg-teal-600 border-teal-700 text-white'
+                          : 'bg-slate-50 border-slate-300 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
                       {idx + 1}
@@ -1312,9 +1323,9 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
               <button
                 type="button"
                 onClick={() => void handleFinishExam()}
-                className="w-full py-2.5 bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
+                className="w-full py-2.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                Kumpulkan &amp; Selesai Ujian
+                <CheckCircle className="w-4 h-4" /> Selesai &amp; Kumpulkan Ujian
               </button>
             </div>
           )}
@@ -1441,7 +1452,7 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
               const dur = db.cbt_durasi_siswa.find((d) => d.id_siswa === siswa?.id_siswa && d.id_jadwal === j.id_jadwal);
               const done = dur?.status === 2 && j.ulang === 0;
               const phase = getJadwalPhase(j, todayIso);
-              const totalQ = bank.tampil_pg + bank.tampil_kompleks + bank.tampil_jodohkan + bank.tampil_isian + bank.tampil_esai;
+              const totalQ = getStudentExamQuestionCount(db, j, bank, siswa?.id_siswa, dur);
               const stripGrad = cardGradients[idx % cardGradients.length];
               const staggerClass =
                 idx === 0
@@ -1549,7 +1560,8 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
       {confirmJadwal && (() => {
         const bank = db.cbt_bank_soal.find((b) => b.id_bank === confirmJadwal.id_bank)!;
         const mapel = db.master_mapel.find((m) => m.id_mapel === bank.bank_mapel_id);
-        const totalQ = bank.tampil_pg + bank.tampil_kompleks + bank.tampil_jodohkan + bank.tampil_isian + bank.tampil_esai;
+        const dur = db.cbt_durasi_siswa.find((d) => d.id_siswa === siswa?.id_siswa && d.id_jadwal === confirmJadwal.id_jadwal);
+        const totalQ = getStudentExamQuestionCount(db, confirmJadwal, bank, siswa?.id_siswa, dur);
         return (
           <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
             <div className="bg-white rounded-xl border border-slate-200 max-w-md w-full px-4 py-3.5 space-y-3">
@@ -1577,7 +1589,7 @@ export const SiswaCbtView: React.FC<SiswaCbtViewProps> = ({
               )}
 
               <div className="px-3 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 text-[11px] rounded-lg leading-relaxed">
-                <strong>Perhatian:</strong> Setelah ujian dimulai, ujian otomatis dianggap <strong>selesai</strong> jika pindah browser/tab baru atau membuka layar HP terbagi 2 (split-screen). Jika HP sleep, batas waktu maksimal hanya <strong>2 menit</strong>.
+                <strong>Perhatian:</strong> Setelah ujian dimulai, ujian otomatis dianggap <strong>selesai</strong> jika pindah browser/tab baru atau membuka layar HP terbagi 2 (split-screen). Layar HP sleep/nonaktif tidak akan menutup soal selama waktu ujian masih tersedia.
               </div>
 
               {confirmError && (

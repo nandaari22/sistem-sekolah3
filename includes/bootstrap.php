@@ -177,6 +177,9 @@ function normalizeMediaUrl(?string $url): string
     if (preg_match('#^(?:\.?/)?(?:sekolahku/)?api\.php\?[^\#]*action=media_drive_file&id=([A-Za-z0-9_-]{10,120})$#i', $u, $m)) {
         return 'api.php?action=media_drive_file&id=' . $m[1];
     }
+    if (preg_match('#^https?://(?:drive\.google\.com/(?:file/d/|open\?id=|uc\?(?:[^\#]*&)?id=|thumbnail\?(?:[^\#]*&)?id=)|lh3\.googleusercontent\.com/d/)([A-Za-z0-9_-]{10,120})#i', $u, $m)) {
+        return 'api.php?action=media_drive_file&id=' . $m[1];
+    }
     if (str_starts_with($u, '/sekolahku/assets/images/')) {
         return 'assets/images/' . substr($u, strlen('/sekolahku/assets/images/'));
     }

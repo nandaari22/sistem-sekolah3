@@ -1328,6 +1328,14 @@ if (!function_exists('cbt2StorePath')) {
         $c4 = count(array_filter($soals, static fn($s): bool => (int)($s['jenis'] ?? 0) === 4));
         $c5 = count(array_filter($soals, static fn($s): bool => (int)($s['jenis'] ?? 0) === 5));
 
+        $active = array_values(array_filter($soals, static fn($s): bool => (int)($s['tampilkan'] ?? 1) === 1));
+        $a1 = count(array_filter($active, static fn($s): bool => (int)($s['jenis'] ?? 0) === 1));
+        $a2 = count(array_filter($active, static fn($s): bool => (int)($s['jenis'] ?? 0) === 2));
+        $a3 = count(array_filter($active, static fn($s): bool => (int)($s['jenis'] ?? 0) === 3));
+        $a4 = count(array_filter($active, static fn($s): bool => (int)($s['jenis'] ?? 0) === 4));
+        $a5 = count(array_filter($active, static fn($s): bool => (int)($s['jenis'] ?? 0) === 5));
+        $syncTampil = static fn($cur, int $avail): int => ((int)$cur <= 0 || (int)$cur > $avail) ? $avail : (int)$cur;
+
         foreach ($db['cbt_bank_soal'] as &$bk) {
             if ((int)($bk['id_bank'] ?? 0) === $bankId) {
                 $bk['jml_soal'] = $c1;
@@ -1335,11 +1343,11 @@ if (!function_exists('cbt2StorePath')) {
                 $bk['jml_jodohkan'] = $c3;
                 $bk['jml_isian'] = $c4;
                 $bk['jml_esai'] = $c5;
-                $bk['tampil_pg'] = max((int)($bk['tampil_pg'] ?? 0), $c1);
-                $bk['tampil_kompleks'] = max((int)($bk['tampil_kompleks'] ?? 0), $c2);
-                $bk['tampil_jodohkan'] = max((int)($bk['tampil_jodohkan'] ?? 0), $c3);
-                $bk['tampil_isian'] = max((int)($bk['tampil_isian'] ?? 0), $c4);
-                $bk['tampil_esai'] = max((int)($bk['tampil_esai'] ?? 0), $c5);
+                $bk['tampil_pg'] = $syncTampil($bk['tampil_pg'] ?? 0, $a1);
+                $bk['tampil_kompleks'] = $syncTampil($bk['tampil_kompleks'] ?? 0, $a2);
+                $bk['tampil_jodohkan'] = $syncTampil($bk['tampil_jodohkan'] ?? 0, $a3);
+                $bk['tampil_isian'] = $syncTampil($bk['tampil_isian'] ?? 0, $a4);
+                $bk['tampil_esai'] = $syncTampil($bk['tampil_esai'] ?? 0, $a5);
                 break;
             }
         }
@@ -1567,23 +1575,12 @@ if (!function_exists('cbt2StorePath')) {
 
     function cbt2EnforceExamGuards(array &$db, int $idSiswa, string $tabId, int $targetJadwalId = 0): ?array
     {
-        $nowMs = (int)round(microtime(true) * 1000);
-        $maxSleepMs = 120000;
         $triggered = null;
         if (!is_array($db['cbt_durasi_siswa'] ?? null)) {
             return null;
         }
         foreach ($db['cbt_durasi_siswa'] as &$d) {
             if ((int)($d['id_siswa'] ?? 0) !== $idSiswa || (int)($d['status'] ?? 0) !== 1 || (int)($d['reset'] ?? 0) !== 0) {
-                continue;
-            }
-            $hiddenMs = isset($d['hidden_since_ms']) && is_numeric($d['hidden_since_ms']) ? (int)$d['hidden_since_ms'] : 0;
-            if ($hiddenMs > 0 && ($nowMs - $hiddenMs) > $maxSleepMs) {
-                $reason = 'HP sleep / layar nonaktif melebihi batas waktu 2 menit. Ujian dianggap selesai.';
-                cbt2AutoFinishDurasi($db, $d, $reason);
-                if ($targetJadwalId === 0 || (int)($d['id_jadwal'] ?? 0) === $targetJadwalId) {
-                    $triggered = ['durasi' => $d, 'reason' => $reason];
-                }
                 continue;
             }
             $existingTab = trim((string)($d['exam_session_id'] ?? ''));

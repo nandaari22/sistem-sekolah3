@@ -4,12 +4,16 @@ import {
   BookOpen,
   CalendarCheck,
   CheckCircle2,
+  Cloud,
   Edit2,
+  ExternalLink,
   Filter,
   FolderOpen,
   ImagePlus,
   Layers,
+  Loader2,
   Plus,
+  RefreshCw,
   Search,
   Sigma,
   Sparkles,
@@ -24,6 +28,10 @@ import type {
   Cbt2Database,
   JodohkanData,
 } from '../../types/cbt2';
+import type { MediaLibraryItem } from '../../../types';
+import { api } from '../../../api';
+import { resolveMediaAssetUrl } from '../../../utils/loginDefaults';
+import { CBT2_DRIVE_FOLDER_ID } from '../../lib/studentPhoto';
 import { apiFetch } from '../../lib/api';
 import { getMatchingBankClasses, parseLevelKey } from '../../lib/jadwalSync';
 import { MathEquationModal, MathText, hasMathFormula } from '../../../components/cbt/MathText';
@@ -171,31 +179,141 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
   } | null>(null);
   const soalTextareaRef = useRef<HTMLTextAreaElement>(null);
 
+  // Google Drive media library state
+  const [uploadingImgTarget, setUploadingImgTarget] = useState<string | null>(null);
+  const [imgUploadErr, setImgUploadErr] = useState('');
+  const [drivePickerTarget, setDrivePickerTarget] = useState<{
+    label: string;
+    currentValue: string;
+    onSelect: (url: string) => void;
+  } | null>(null);
+  const [driveItems, setDriveItems] = useState<MediaLibraryItem[]>([]);
+  const [driveFolderId, setDriveFolderId] = useState<string>(CBT2_DRIVE_FOLDER_ID);
+  const [driveLoading, setDriveLoading] = useState(false);
+  const [driveUploading, setDriveUploading] = useState(false);
+  const [driveError, setDriveError] = useState('');
+  const [driveNotice, setDriveNotice] = useState('');
+
   const notify = (m: string) => {
     setMsg(m);
     setTimeout(() => setMsg(''), 3500);
   };
 
-  const handleImageFileSelect = (
+  const extractDriveFileId = (raw?: string | null): string => {
+    const s = String(raw || '').trim();
+    const m1 = s.match(/\/api\/media-library\/drive\/([A-Za-z0-9_-]+)/i);
+    if (m1?.[1]) return m1[1];
+    const m2 = s.match(/[?&]id=([A-Za-z0-9_-]+)/i);
+    if (m2?.[1] && s.includes('media_drive_file')) return m2[1];
+    return '';
+  };
+
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Gagal membaca berkas gambar.'));
+      reader.readAsDataURL(file);
+    });
+
+  const uploadImageToDrive = async (
+    file: File,
+    labelPrefix: string
+  ): Promise<{ url: string; filename: string; driveUrl?: string }> => {
+    const allowed = /^image\/(png|jpeg|jpg|webp|gif)$/i;
+    if (!allowed.test(file.type) && !/\.(png|jpe?g|webp|gif)$/i.test(file.name)) {
+      throw new Error('Format gambar harus PNG, JPG, WEBP, atau GIF.');
+    }
+    if (file.size > 4.5 * 1024 * 1024) {
+      throw new Error('Ukuran gambar maksimal 4,5 MB.');
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    const safeName = `${labelPrefix}_${file.name}`.replace(/[^a-zA-Z0-9._-]+/g, '_');
+    const res = await fetch('/api/media-library', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        filename: safeName,
+        dataUrl,
+        category: 'cbt2',
+      }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok || !payload?.ok || !payload?.item?.url) {
+      throw new Error(payload?.error || `Gagal mengunggah gambar ke Google Drive (${res.status}).`);
+    }
+    return {
+      url: String(payload.item.url),
+      filename: String(payload.item.filename || safeName),
+      driveUrl: payload.item.driveUrl ? String(payload.item.driveUrl) : undefined,
+    };
+  };
+
+  const loadDriveGallery = async () => {
+    setDriveLoading(true);
+    setDriveError('');
+    setDriveNotice('');
+    try {
+      const res = await api.getMediaLibrary();
+      if (res.driveFolderId) {
+        setDriveFolderId(res.driveFolderId);
+      }
+      if (res.message) {
+        setDriveNotice(res.message);
+      }
+      setDriveItems(Array.isArray(res.items) ? res.items : []);
+    } catch (err: any) {
+      setDriveError(err?.message || 'Gagal memuat galeri Google Drive.');
+    } finally {
+      setDriveLoading(false);
+    }
+  };
+
+  const openDriveGallery = (target: {
+    label: string;
+    currentValue: string;
+    onSelect: (url: string) => void;
+  }) => {
+    setDrivePickerTarget(target);
+    void loadDriveGallery();
+  };
+
+  const handleModalDriveUpload = async (file: File | undefined | null) => {
+    if (!file || !drivePickerTarget) return;
+    setDriveUploading(true);
+    setDriveError('');
+    try {
+      const uploaded = await uploadImageToDrive(file, 'cbt2_soal');
+      await loadDriveGallery();
+      drivePickerTarget.onSelect(uploaded.url);
+      setDrivePickerTarget((prev) => (prev ? { ...prev, currentValue: uploaded.url } : null));
+      notify('Gambar berhasil disimpan ke Google Drive.');
+    } catch (err: any) {
+      setDriveError(err?.message || 'Gagal mengunggah gambar ke Google Drive.');
+    } finally {
+      setDriveUploading(false);
+    }
+  };
+
+  const handleImageFileSelect = async (
     file: File | undefined | null,
-    onLoaded: (dataUrl: string) => void
+    targetKey: string,
+    onLoaded: (driveUrl: string) => void
   ) => {
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      notify('File harus berupa gambar (PNG, JPG, GIF, atau WEBP).');
-      return;
+    setImgUploadErr('');
+    setUploadingImgTarget(targetKey);
+    try {
+      const uploaded = await uploadImageToDrive(file, `cbt2_${targetKey}`);
+      onLoaded(uploaded.url);
+      notify('Gambar berhasil disimpan ke Google Drive.');
+    } catch (err: any) {
+      const errText = err?.message || 'Gagal mengunggah gambar ke Google Drive.';
+      setImgUploadErr(errText);
+      notify(errText);
+    } finally {
+      setUploadingImgTarget(null);
     }
-    if (file.size > 3 * 1024 * 1024) {
-      notify('Ukuran gambar maksimal 3 MB.');
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        onLoaded(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
   };
 
   const waliKelasOptions = useMemo(() => getWaliKelasOptions(db), [db]);
@@ -640,7 +758,7 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                     {s.file && (
                       <div className="pt-1">
                         <img
-                          src={s.file}
+                          src={resolveMediaAssetUrl(s.file)}
                           alt="Gambar Stimulus Soal"
                           className="max-h-60 rounded-xl border border-slate-200 bg-slate-50 object-contain"
                           referrerPolicy="no-referrer"
@@ -691,7 +809,7 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                                   )}
                                   {img && (
                                     <img
-                                      src={img}
+                                      src={resolveMediaAssetUrl(img)}
                                       alt={`Gambar opsi ${opt}`}
                                       className="max-h-28 rounded-lg border border-slate-200 bg-white object-contain"
                                       referrerPolicy="no-referrer"
@@ -894,30 +1012,63 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                   )}
                 </div>
 
-                {/* Question Stimulus Image Input (Available for ALL 5 types) */}
+                {/* Question Stimulus Image Input (Available for ALL 5 types, stored in Google Drive) */}
                 <div className="p-3 bg-slate-50/80 border border-slate-200 rounded-xl space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
                       <ImagePlus className="w-3.5 h-3.5 text-teal-700" />
-                      <span>Gambar Soal / Stimulus (Opsional)</span>
+                      <span>Gambar Soal / Stimulus (Google Drive)</span>
                     </label>
-                    <label className="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors">
-                      <Upload className="w-3 h-3" />
-                      <span>Upload Gambar</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const f = e.target.files?.[0];
-                          handleImageFileSelect(f, (dataUrl) =>
-                            setSoalModal((prev) => (prev ? { ...prev, file: dataUrl } : prev))
-                          );
-                          e.target.value = '';
-                        }}
-                      />
-                    </label>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openDriveGallery({
+                            label: 'Gambar Soal / Stimulus',
+                            currentValue: soalModal.file || '',
+                            onSelect: (url) =>
+                              setSoalModal((prev) => (prev ? { ...prev, file: url } : prev)),
+                          })
+                        }
+                        className="px-2.5 py-1 text-[11px] font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <FolderOpen className="w-3 h-3" />
+                        <span>Galeri Drive</span>
+                      </button>
+                      <label
+                        className={`px-2.5 py-1 text-[11px] font-semibold border rounded-lg inline-flex items-center gap-1 transition-colors ${
+                          uploadingImgTarget === 'soal'
+                            ? 'bg-teal-50 text-teal-600 border-teal-200 pointer-events-none'
+                            : 'bg-teal-600 hover:bg-teal-700 text-white border-teal-600 cursor-pointer'
+                        }`}
+                      >
+                        {uploadingImgTarget === 'soal' ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Upload className="w-3 h-3" />
+                        )}
+                        <span>{uploadingImgTarget === 'soal' ? 'Mengunggah...' : 'Upload ke Drive'}</span>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          disabled={uploadingImgTarget !== null}
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            void handleImageFileSelect(f, 'soal', (url) =>
+                              setSoalModal((prev) => (prev ? { ...prev, file: url } : prev))
+                            );
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
+                  {imgUploadErr && (
+                    <div className="text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5">
+                      {imgUploadErr}
+                    </div>
+                  )}
                   <div className="flex items-center gap-2">
                     <input
                       type="text"
@@ -925,7 +1076,7 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                       onChange={(e) =>
                         setSoalModal({ ...soalModal, file: e.target.value || null })
                       }
-                      placeholder="Atau tempel URL gambar soal (https://...)"
+                      placeholder="URL gambar Google Drive atau tempel tautan https://..."
                       className="flex-1 px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:border-teal-500 outline-none"
                     />
                     {soalModal.file && (
@@ -938,16 +1089,35 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                       </button>
                     )}
                   </div>
-                  {soalModal.file && (
-                    <div className="pt-1">
-                      <img
-                        src={soalModal.file}
-                        alt="Pratinjau Gambar Soal"
-                        className="max-h-44 rounded-lg border border-slate-200 bg-white object-contain"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                  )}
+                  {soalModal.file && (() => {
+                    const driveId = extractDriveFileId(soalModal.file);
+                    return (
+                      <div className="pt-1 flex flex-wrap items-center gap-3">
+                        <img
+                          src={resolveMediaAssetUrl(soalModal.file)}
+                          alt="Pratinjau Gambar Soal"
+                          className="max-h-44 rounded-lg border border-slate-200 bg-white object-contain"
+                          referrerPolicy="no-referrer"
+                        />
+                        {driveId && (
+                          <div className="flex flex-col gap-1 text-[11px]">
+                            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
+                              <Cloud className="w-3.5 h-3.5 shrink-0" />
+                              Tersimpan di Google Drive
+                            </span>
+                            <a
+                              href={`https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-indigo-600 hover:underline font-medium"
+                            >
+                              Buka di Drive <ExternalLink className="w-3 h-3" />
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Opsi A-E + Gambar + Rumus Matematika (Hanya untuk Pilihan Ganda & PG Kompleks) */}
@@ -1017,21 +1187,50 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                               <Sigma className="w-3.5 h-3.5" />
                               <span className="hidden sm:inline">Rumus</span>
                             </button>
-                            <label
-                              className="px-2 py-1.5 text-[11px] font-semibold bg-slate-50 hover:bg-teal-50 text-teal-700 border border-slate-300 hover:border-teal-300 rounded-lg inline-flex items-center gap-1 cursor-pointer shrink-0"
-                              title={`Upload gambar Opsi ${letter}`}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openDriveGallery({
+                                  label: `Gambar Opsi ${letter}`,
+                                  currentValue: optImg,
+                                  onSelect: (url) =>
+                                    setSoalModal((prev) =>
+                                      prev ? { ...prev, [fileKey]: url } : prev
+                                    ),
+                                })
+                              }
+                              className="px-2 py-1.5 text-[11px] font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg inline-flex items-center gap-1 cursor-pointer shrink-0"
+                              title={`Pilih gambar Opsi ${letter} dari Google Drive`}
                             >
-                              <ImagePlus className="w-3.5 h-3.5" />
-                              <span className="hidden sm:inline">Gambar</span>
+                              <FolderOpen className="w-3.5 h-3.5" />
+                              <span className="hidden md:inline">Galeri</span>
+                            </button>
+                            <label
+                              className={`px-2 py-1.5 text-[11px] font-semibold border rounded-lg inline-flex items-center gap-1 shrink-0 ${
+                                uploadingImgTarget === `opsi_${k}`
+                                  ? 'bg-teal-50 text-teal-600 border-teal-200 pointer-events-none'
+                                  : 'bg-slate-50 hover:bg-teal-50 text-teal-700 border-slate-300 hover:border-teal-300 cursor-pointer'
+                              }`}
+                              title={`Upload gambar Opsi ${letter} ke Google Drive`}
+                            >
+                              {uploadingImgTarget === `opsi_${k}` ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <ImagePlus className="w-3.5 h-3.5" />
+                              )}
+                              <span className="hidden sm:inline">
+                                {uploadingImgTarget === `opsi_${k}` ? 'Proses...' : 'Upload'}
+                              </span>
                               <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                disabled={uploadingImgTarget !== null}
                                 className="hidden"
                                 onChange={(e) => {
                                   const f = e.target.files?.[0];
-                                  handleImageFileSelect(f, (dataUrl) =>
+                                  void handleImageFileSelect(f, `opsi_${k}`, (url) =>
                                     setSoalModal((prev) =>
-                                      prev ? { ...prev, [fileKey]: dataUrl } : prev
+                                      prev ? { ...prev, [fileKey]: url } : prev
                                     )
                                   );
                                   e.target.value = '';
@@ -1046,23 +1245,34 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
                             </div>
                           )}
 
-                          {optImg && (
-                            <div className="ml-6 flex items-center gap-2.5">
-                              <img
-                                src={optImg}
-                                alt={`Pratinjau Opsi ${letter}`}
-                                className="max-h-24 rounded-lg border border-slate-200 bg-slate-50 object-contain"
-                                referrerPolicy="no-referrer"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setSoalModal({ ...soalModal, [fileKey]: null })}
-                                className="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg cursor-pointer"
-                              >
-                                Hapus Gambar
-                              </button>
-                            </div>
-                          )}
+                          {optImg && (() => {
+                            const optDriveId = extractDriveFileId(optImg);
+                            return (
+                              <div className="ml-6 flex flex-wrap items-center gap-2.5">
+                                <img
+                                  src={resolveMediaAssetUrl(optImg)}
+                                  alt={`Pratinjau Opsi ${letter}`}
+                                  className="max-h-24 rounded-lg border border-slate-200 bg-slate-50 object-contain"
+                                  referrerPolicy="no-referrer"
+                                />
+                                <div className="flex flex-col gap-1">
+                                  {optDriveId && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700">
+                                      <Cloud className="w-3 h-3 shrink-0" />
+                                      Google Drive
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => setSoalModal({ ...soalModal, [fileKey]: null })}
+                                    className="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200 rounded-lg cursor-pointer"
+                                  >
+                                    Hapus Gambar
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       );
                     })}
@@ -2045,6 +2255,156 @@ export const CbtBankSoalView: React.FC<CbtBankSoalViewProps> = ({ db, onRefresh 
         </div>
         );
       })()}
+
+      {drivePickerTarget && (
+        <div
+          className="fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDrivePickerTarget(null);
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-600 text-white flex items-center justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold truncate">
+                  Galeri Folder Tersimpan (Google Drive)
+                </h3>
+                <p className="text-[11px] text-white/85 truncate font-mono">
+                  Folder ID: {driveFolderId} · {drivePickerTarget.label}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDrivePickerTarget(null)}
+                className="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0"
+                aria-label="Tutup galeri"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://drive.google.com/drive/folders/${encodeURIComponent(driveFolderId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Buka Drive
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void loadDriveGallery()}
+                  disabled={driveLoading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${driveLoading ? 'animate-spin' : ''}`} />
+                  Muat Ulang
+                </button>
+              </div>
+              <label
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg text-white transition-colors ${
+                  driveUploading
+                    ? 'bg-teal-400 pointer-events-none'
+                    : 'bg-teal-600 hover:bg-teal-700 cursor-pointer'
+                }`}
+              >
+                {driveUploading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span>{driveUploading ? 'Mengunggah...' : 'Upload Gambar Baru'}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  disabled={driveUploading}
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    void handleModalDriveUpload(f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
+            </div>
+
+            <div className="p-5 overflow-y-auto flex-1 space-y-3">
+              {driveNotice && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                  {driveNotice}
+                </div>
+              )}
+              {driveError && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                  {driveError}
+                </div>
+              )}
+              {driveLoading ? (
+                <div className="py-12 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
+                  <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+                  <span>Memuat gambar dari Google Drive...</span>
+                </div>
+              ) : driveItems.length === 0 ? (
+                <div className="py-12 text-center text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-300 rounded-xl">
+                  Belum ada gambar tersimpan di folder Google Drive ini.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {driveItems.map((item) => {
+                    const itemUrl = item.url;
+                    const isSelected =
+                      resolveMediaAssetUrl(drivePickerTarget.currentValue) ===
+                      resolveMediaAssetUrl(itemUrl);
+                    return (
+                      <div
+                        key={item.fileId || item.filename}
+                        className={`rounded-xl border p-2 flex flex-col gap-2 bg-white transition-all ${
+                          isSelected
+                            ? 'border-emerald-500 ring-2 ring-emerald-200'
+                            : 'border-slate-200 hover:border-indigo-300'
+                        }`}
+                      >
+                        <div className="aspect-square rounded-lg bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center">
+                          <img
+                            src={resolveMediaAssetUrl(itemUrl)}
+                            alt={item.filename}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-medium text-slate-700 truncate" title={item.filename}>
+                            {item.filename}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            drivePickerTarget.onSelect(itemUrl);
+                            setDrivePickerTarget(null);
+                            notify('Gambar dari Google Drive diterapkan.');
+                          }}
+                          className={`w-full px-2.5 py-1.5 text-[11px] font-semibold text-white rounded-lg cursor-pointer ${
+                            isSelected
+                              ? 'bg-emerald-600 hover:bg-emerald-700'
+                              : 'bg-indigo-600 hover:bg-indigo-700'
+                          }`}
+                        >
+                          {isSelected ? 'Terpilih' : 'Pilih'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {docImportBank && (
         <BankSoalDocImportModal

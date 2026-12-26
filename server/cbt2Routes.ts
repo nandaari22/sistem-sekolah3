@@ -1131,8 +1131,6 @@ function resolveSessionSiswaId(meta: { userId: number; role: RoleName }, request
   return siswa ? siswa.id_siswa : null;
 }
 
-const HP_SLEEP_MAX_MS = 120_000;
-
 function autoFinishDurasi(db: Cbt2Database, durasi: CbtDurasiSiswa, reason: string) {
   durasi.status = 2;
   durasi.selesai = nowTimestamp();
@@ -1162,18 +1160,9 @@ function enforceActiveExamGuards(
   incomingTabId: string,
   targetJadwalId?: number
 ): { durasi: CbtDurasiSiswa; reason: string } | null {
-  const nowMs = Date.now();
   let triggered: { durasi: CbtDurasiSiswa; reason: string } | null = null;
   for (const d of db.cbt_durasi_siswa) {
     if (d.id_siswa !== idSiswa || d.status !== 1 || d.reset !== 0) continue;
-    if (typeof d.hidden_since_ms === 'number' && d.hidden_since_ms > 0 && nowMs - d.hidden_since_ms > HP_SLEEP_MAX_MS) {
-      const reason = 'HP sleep / layar nonaktif melebihi batas waktu 2 menit. Ujian dianggap selesai.';
-      autoFinishDurasi(db, d, reason);
-      if (!targetJadwalId || d.id_jadwal === targetJadwalId) {
-        triggered = { durasi: d, reason };
-      }
-      continue;
-    }
     if (d.exam_session_id && incomingTabId && d.exam_session_id !== incomingTabId) {
       const reason = 'Terdeteksi berpindah ke browser atau tab baru saat ujian berlangsung. Ujian dianggap selesai.';
       autoFinishDurasi(db, d, reason);
@@ -1203,11 +1192,19 @@ function syncBankQuestionCounts(db: Cbt2Database, bankId: number): void {
   bank.jml_jodohkan = bSoals.filter((s) => s.jenis === 3).length;
   bank.jml_isian = bSoals.filter((s) => s.jenis === 4).length;
   bank.jml_esai = bSoals.filter((s) => s.jenis === 5).length;
-  bank.tampil_pg = Math.max(bank.tampil_pg, bank.jml_soal);
-  bank.tampil_kompleks = Math.max(bank.tampil_kompleks, bank.jml_kompleks);
-  bank.tampil_jodohkan = Math.max(bank.tampil_jodohkan, bank.jml_jodohkan);
-  bank.tampil_isian = Math.max(bank.tampil_isian, bank.jml_isian);
-  bank.tampil_esai = Math.max(bank.tampil_esai, bank.jml_esai);
+
+  const activeSoals = bSoals.filter((s) => Number(s.tampilkan ?? 1) === 1);
+  const a1 = activeSoals.filter((s) => s.jenis === 1).length;
+  const a2 = activeSoals.filter((s) => s.jenis === 2).length;
+  const a3 = activeSoals.filter((s) => s.jenis === 3).length;
+  const a4 = activeSoals.filter((s) => s.jenis === 4).length;
+  const a5 = activeSoals.filter((s) => s.jenis === 5).length;
+  const syncTampil = (cur: number, avail: number) => (cur <= 0 || cur > avail ? avail : cur);
+  bank.tampil_pg = syncTampil(Number(bank.tampil_pg || 0), a1);
+  bank.tampil_kompleks = syncTampil(Number(bank.tampil_kompleks || 0), a2);
+  bank.tampil_jodohkan = syncTampil(Number(bank.tampil_jodohkan || 0), a3);
+  bank.tampil_isian = syncTampil(Number(bank.tampil_isian || 0), a4);
+  bank.tampil_esai = syncTampil(Number(bank.tampil_esai || 0), a5);
 }
 
 let tokenCheckInterval: ReturnType<typeof setInterval> | null = null;
@@ -3585,12 +3582,6 @@ export function registerCbt2Routes(
     }
     const nowMs = Date.now();
     if (hidden_since_ms === null) {
-      if (typeof dur.hidden_since_ms === 'number' && dur.hidden_since_ms > 0 && nowMs - dur.hidden_since_ms > HP_SLEEP_MAX_MS) {
-        const reason = 'HP sleep / layar nonaktif melebihi batas waktu 2 menit. Ujian dianggap selesai.';
-        const finished = autoFinishDurasi(db, dur, reason);
-        saveDb();
-        return res.json({ ok: true, autoFinished: true, ...finished });
-      }
       dur.hidden_since_ms = null;
     } else if (!dur.hidden_since_ms) {
       dur.hidden_since_ms = Math.min(Number(hidden_since_ms) || nowMs, nowMs);

@@ -1208,18 +1208,70 @@ if ($selectedKode !== ''):
   const openLimitsHeaderBtn = document.getElementById('cbtOpenEditPaketLimits');
   if (openLimitsHeaderBtn) openLimitsHeaderBtn.onclick = openEditPaketModal;
 
+  function extractCbtDriveFileId(raw) {
+    const s = String(raw || '').trim();
+    const m1 = s.match(/[?&]id=([A-Za-z0-9_-]+)/i);
+    if (m1 && m1[1] && s.indexOf('media_drive_file') !== -1) return m1[1];
+    const m2 = s.match(/\/api\/media-library\/drive\/([A-Za-z0-9_-]+)/i);
+    if (m2 && m2[1]) return m2[1];
+    return '';
+  }
+
+  function cbtReadFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const res = ev && ev.target ? String(ev.target.result || '') : '';
+        if (!res) reject(new Error('Gagal membaca berkas gambar.'));
+        else resolve(res);
+      };
+      reader.onerror = function () {
+        reject(new Error('Gagal membaca berkas dari perangkat.'));
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function cbtUploadImageToDrive(file, prefix) {
+    const okType = /^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type || '') || /\.(png|jpe?g|webp|gif)$/i.test(file.name || '');
+    if (!okType) throw new Error('Format gambar harus PNG, JPG, WEBP, atau GIF.');
+    if (file.size > 4.5 * 1024 * 1024) throw new Error('Ukuran gambar maksimal 4,5 MB.');
+    const dataUrl = await cbtReadFileAsDataUrl(file);
+    const safeName = (prefix + '_' + (file.name || 'gambar.png')).replace(/[^a-zA-Z0-9._-]+/g, '_');
+    if (typeof SKSD === 'undefined' || !SKSD || typeof SKSD.post !== 'function') {
+      throw new Error('Helper API Google Drive belum tersedia.');
+    }
+    const res = await SKSD.post('media_upload', {
+      filename: safeName,
+      dataUrl: dataUrl,
+      category: 'cbt',
+    });
+    if (!res || !res.ok || !res.item || !res.item.url) {
+      throw new Error((res && res.error) || 'Gagal mengunggah gambar ke Google Drive.');
+    }
+    return res.item;
+  }
+
   function renderImageInputCard(targetId, urlVal, labelText, compact) {
     const clean = String(urlVal || '').trim();
-    const show = clean && C.isSafeMediaUrl(clean);
+    const previewUrl = (C.normalizeMediaUrl ? C.normalizeMediaUrl(clean) : clean);
+    const show = previewUrl && C.isSafeMediaUrl(previewUrl);
+    const driveId = extractCbtDriveFileId(clean);
     const wrapCls = compact ? 'space-y-2' : 'space-y-2 bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5';
     const lblCls = compact ? 'text-[11px] font-medium text-slate-600' : 'text-xs font-semibold text-slate-700';
     const imgCls = compact ? 'h-16 max-w-[160px]' : 'h-28 max-w-[260px]';
+    const driveBadge = '<div id="' + C.esc(targetId) + '_drive" class="' + (driveId ? 'flex' : 'hidden') + ' flex-col gap-1 text-[11px]">' +
+      '<span class="inline-flex items-center gap-1 font-medium text-emerald-700"><i data-lucide="cloud" class="w-3.5 h-3.5 shrink-0"></i><span>Tersimpan di Google Drive</span></span>' +
+      '<a href="' + (driveId ? ('https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/view') : '#') + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-indigo-600 hover:underline font-medium"><span>Buka di Drive</span><i data-lucide="external-link" class="w-3 h-3"></i></a>' +
+      '</div>';
     return '<div class="' + wrapCls + '" data-img-field="' + C.esc(targetId) + '">' +
       '<div class="flex flex-wrap items-center justify-between gap-2">' +
       '<span class="' + lblCls + '">' + C.esc(labelText) + '</span>' +
-      '<div class="flex items-center gap-1.5">' +
+      '<div class="flex flex-wrap items-center gap-1.5">' +
+      '<button type="button" data-open-drive-gallery="' + C.esc(targetId) + '" data-drive-label="' + C.esc(labelText) + '" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border bg-white hover:bg-indigo-50 border-indigo-200 text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer">' +
+      '<i data-lucide="folder-open" class="w-3.5 h-3.5"></i><span>' + (compact ? 'Galeri' : 'Galeri Drive') + '</span></button>' +
       '<label class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer">' +
-      '<i data-lucide="image-plus" class="w-3.5 h-3.5"></i><span>Upload Gambar</span>' +
+      '<i data-lucide="image-plus" class="w-3.5 h-3.5"></i><span class="cbt-upload-lbl">Upload ke Drive</span>' +
       '<input type="file" data-upload-target="' + C.esc(targetId) + '" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden"></label>' +
       '<button type="button" data-ask-clear-img="' + C.esc(targetId) + '" title="Hapus gambar" aria-label="Hapus gambar" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer ' + (clean ? '' : 'hidden') + '"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>' +
       '</div></div>' +
@@ -1229,14 +1281,15 @@ if ($selectedKode !== ''):
       '<button type="button" data-cancel-clear-img="' + C.esc(targetId) + '" class="px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer">Batal</button>' +
       '<button type="button" data-do-clear-img="' + C.esc(targetId) + '" class="px-2.5 py-1 text-[11px] font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg cursor-pointer">Ya, Hapus</button>' +
       '</div></div>' +
-      '<input type="text" id="' + C.esc(targetId) + '" value="' + C.esc(clean) + '" placeholder="URL gambar atau klik Upload Gambar..." class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-xl px-3 ' + (compact ? 'py-1.5' : 'py-2') + ' text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all">' +
+      '<input type="text" id="' + C.esc(targetId) + '" value="' + C.esc(previewUrl) + '" placeholder="URL gambar Google Drive atau klik Upload ke Drive..." class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 rounded-xl px-3 ' + (compact ? 'py-1.5' : 'py-2') + ' text-xs text-slate-800 placeholder:text-slate-400 outline-none transition-all">' +
       '<div id="' + C.esc(targetId) + '_err" class="hidden text-[11px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span></span></div>' +
       '<div id="' + C.esc(targetId) + '_prev" class="flex flex-wrap items-center gap-3 pt-1 ' + (clean ? '' : 'hidden') + '">' +
       (show
-        ? '<img src="' + C.esc(clean) + '" alt="' + C.esc(labelText) + '" referrerpolicy="no-referrer" class="' + imgCls + ' rounded-lg border border-slate-200 bg-white object-contain" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';">' +
-          '<span style="display:none" class="text-[11px] font-mono text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg truncate max-w-full">' + C.esc(clean) + '</span>'
+        ? '<img src="' + C.esc(previewUrl) + '" alt="' + C.esc(labelText) + '" referrerpolicy="no-referrer" class="' + imgCls + ' rounded-lg border border-slate-200 bg-white object-contain" onerror="this.style.display=\'none\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'inline-flex\';">' +
+          '<span style="display:none" class="text-[11px] font-mono text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg truncate max-w-full">' + C.esc(previewUrl) + '</span>'
         : '<img src="" alt="' + C.esc(labelText) + '" referrerpolicy="no-referrer" class="' + imgCls + ' rounded-lg border border-slate-200 bg-white object-contain hidden" onerror="this.style.display=\'none\';">' +
           '<span class="text-[11px] font-mono text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg truncate max-w-full">' + C.esc(clean) + '</span>') +
+      driveBadge +
       '</div></div>';
   }
 
@@ -1374,7 +1427,8 @@ if ($selectedKode !== ''):
       const errWrap = document.getElementById(targetId + '_err');
       if (!input) return;
       const v = String(input.value || '').trim();
-      const showImg = v && C.isSafeMediaUrl(v);
+      const previewUrl = (C.normalizeMediaUrl ? C.normalizeMediaUrl(v) : v);
+      const showImg = previewUrl && C.isSafeMediaUrl(previewUrl);
       if (clearAsk) clearAsk.classList.toggle('hidden', !v);
       if (!v && confirmWrap) confirmWrap.classList.add('hidden');
       if (!v && errWrap) errWrap.classList.add('hidden');
@@ -1384,7 +1438,7 @@ if ($selectedKode !== ''):
       const fallback = prevWrap.querySelector('span');
       if (img) {
         if (showImg) {
-          img.src = v;
+          img.src = previewUrl;
           img.style.display = '';
           img.classList.remove('hidden');
         } else {
@@ -1393,8 +1447,18 @@ if ($selectedKode !== ''):
         }
       }
       if (fallback) {
-        fallback.textContent = v;
+        fallback.textContent = previewUrl;
         fallback.style.display = showImg ? 'none' : 'inline-flex';
+      }
+      const driveWrap = document.getElementById(targetId + '_drive');
+      if (driveWrap) {
+        const dId = extractCbtDriveFileId(v);
+        driveWrap.classList.toggle('hidden', !dId);
+        driveWrap.classList.toggle('flex', Boolean(dId));
+        const aEl = driveWrap.querySelector('a');
+        if (aEl && dId) {
+          aEl.href = 'https://drive.google.com/file/d/' + encodeURIComponent(dId) + '/view';
+        }
       }
     }
 
@@ -1424,6 +1488,170 @@ if ($selectedKode !== ''):
         syncImgPrev(tid);
       };
     });
+    function openCbtDriveGallery(targetId, labelText) {
+      let host = document.getElementById('cbtDriveGalleryModalHost');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'cbtDriveGalleryModalHost';
+        document.body.appendChild(host);
+      }
+      let folderId = '1pva09Oxkjqdni4xorx6DF5vox6Hv3XIf';
+      host.innerHTML =
+        '<div id="cbtDriveGalleryOverlay" class="fixed inset-0 z-[80] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">' +
+        '<div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">' +
+        '<div class="px-5 py-3.5 bg-gradient-to-r from-indigo-600 via-blue-600 to-teal-600 text-white flex items-center justify-between gap-3 shrink-0">' +
+        '<div class="min-w-0">' +
+        '<h3 class="text-sm font-bold truncate">Galeri Folder Tersimpan (Google Drive)</h3>' +
+        '<p class="text-[11px] text-white/90 truncate font-mono">Folder ID: <span id="cbtGalFolderLbl">' + folderId + '</span> &middot; ' + C.esc(labelText || 'Gambar Soal') + '</p>' +
+        '</div>' +
+        '<button type="button" id="cbtGalCloseBtn" class="p-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white cursor-pointer shrink-0" aria-label="Tutup galeri"><i data-lucide="x" class="w-4 h-4"></i></button>' +
+        '</div>' +
+        '<div class="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+        '<a id="cbtGalOpenDriveLink" href="https://drive.google.com/drive/folders/' + encodeURIComponent(folderId) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-lg transition-colors"><i data-lucide="external-link" class="w-3.5 h-3.5"></i><span>Buka Drive</span></a>' +
+        '<button type="button" id="cbtGalRefreshBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg cursor-pointer"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Muat Ulang</span></button>' +
+        '</div>' +
+        '<label id="cbtGalUploadWrap" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg cursor-pointer transition-colors"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span id="cbtGalUploadTxt">Upload Gambar Baru</span><input type="file" id="cbtGalUploadInput" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden"></label>' +
+        '</div>' +
+        '<div class="p-5 overflow-y-auto flex-1 space-y-3">' +
+        '<div id="cbtGalNotice" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800"></div>' +
+        '<div id="cbtGalErr" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"></div>' +
+        '<div id="cbtGalStatus" class="py-10 text-center text-xs text-slate-500">Memuat gambar dari Google Drive...</div>' +
+        '<div id="cbtGalGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>' +
+        '</div></div></div>';
+      C.refreshIcons();
+
+      const closeGal = function () { host.innerHTML = ''; };
+      document.getElementById('cbtGalCloseBtn').onclick = closeGal;
+      document.getElementById('cbtDriveGalleryOverlay').onclick = function (ev) {
+        if (ev.target === ev.currentTarget) closeGal();
+      };
+
+      async function loadGal() {
+        const stEl = document.getElementById('cbtGalStatus');
+        const grEl = document.getElementById('cbtGalGrid');
+        const ntEl = document.getElementById('cbtGalNotice');
+        const erEl = document.getElementById('cbtGalErr');
+        if (stEl) { stEl.textContent = 'Memuat gambar dari Google Drive...'; stEl.classList.remove('hidden'); }
+        if (grEl) { grEl.classList.add('hidden'); grEl.innerHTML = ''; }
+        if (ntEl) ntEl.classList.add('hidden');
+        if (erEl) erEl.classList.add('hidden');
+        try {
+          let res;
+          try {
+            res = await SKSD.get('media_list', { _t: String(Date.now()) });
+          } catch (getErr) {
+            const em = String((getErr && getErr.message) || '');
+            if (/metode http|405|method not allowed/i.test(em)) {
+              res = await SKSD.post('media_list', {});
+            } else {
+              throw getErr;
+            }
+          }
+          if (res && res.driveFolderId) {
+            folderId = res.driveFolderId;
+            const fl = document.getElementById('cbtGalFolderLbl');
+            const lnk = document.getElementById('cbtGalOpenDriveLink');
+            if (fl) fl.textContent = folderId;
+            if (lnk) lnk.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(folderId);
+          }
+          if (res && res.message && ntEl) {
+            ntEl.textContent = res.message;
+            ntEl.classList.remove('hidden');
+          }
+          const items = Array.isArray(res && res.items) ? res.items : [];
+          if (items.length === 0) {
+            if (stEl) { stEl.textContent = 'Belum ada gambar tersimpan di folder Google Drive ini.'; stEl.classList.remove('hidden'); }
+            return;
+          }
+          if (stEl) stEl.classList.add('hidden');
+          if (grEl) {
+            grEl.classList.remove('hidden');
+            const targetInp = document.getElementById(targetId);
+            const curVal = targetInp ? String(targetInp.value || '').trim() : '';
+            items.forEach(function (item) {
+              const itemUrl = String(item.url || '');
+              const isSel = curVal !== '' && curVal === itemUrl;
+              const card = document.createElement('div');
+              card.className = 'rounded-xl border p-2 flex flex-col gap-2 bg-white ' + (isSel ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-200 hover:border-indigo-300');
+              const iw = document.createElement('div');
+              iw.className = 'aspect-square rounded-lg bg-slate-50 border border-slate-100 overflow-hidden flex items-center justify-center';
+              const im = document.createElement('img');
+              im.src = itemUrl;
+              im.alt = String(item.filename || 'Gambar Drive');
+              im.loading = 'lazy';
+              im.referrerPolicy = 'no-referrer';
+              im.className = 'w-full h-full object-contain';
+              iw.appendChild(im);
+              const nm = document.createElement('div');
+              nm.className = 'text-[11px] font-medium text-slate-700 truncate';
+              nm.title = String(item.filename || '');
+              nm.textContent = String(item.filename || 'gambar');
+              const bt = document.createElement('button');
+              bt.type = 'button';
+              bt.className = 'w-full px-2.5 py-1.5 text-[11px] font-semibold text-white rounded-lg cursor-pointer ' + (isSel ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700');
+              bt.textContent = isSel ? 'Terpilih' : 'Pilih';
+              bt.onclick = function () {
+                const t = document.getElementById(targetId);
+                if (t) t.value = itemUrl;
+                syncImgPrev(targetId);
+                closeGal();
+                C.cbtFlash('Gambar dari Google Drive diterapkan.');
+              };
+              card.appendChild(iw);
+              card.appendChild(nm);
+              card.appendChild(bt);
+              grEl.appendChild(card);
+            });
+          }
+        } catch (err) {
+          if (stEl) stEl.classList.add('hidden');
+          if (erEl) {
+            erEl.textContent = (err && err.message) || 'Gagal memuat galeri Google Drive.';
+            erEl.classList.remove('hidden');
+          }
+        }
+      }
+
+      document.getElementById('cbtGalRefreshBtn').onclick = loadGal;
+      document.getElementById('cbtGalUploadInput').onchange = async function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!file) return;
+        const uw = document.getElementById('cbtGalUploadWrap');
+        const ut = document.getElementById('cbtGalUploadTxt');
+        const erEl = document.getElementById('cbtGalErr');
+        if (uw) uw.classList.add('opacity-60', 'pointer-events-none');
+        if (ut) ut.textContent = 'Mengunggah...';
+        if (erEl) erEl.classList.add('hidden');
+        try {
+          const prefix = targetId === 'cbtFormGambar' ? 'cbt_soal' : 'cbt_opsi';
+          const item = await cbtUploadImageToDrive(file, prefix);
+          const t = document.getElementById(targetId);
+          if (t) t.value = item.url;
+          syncImgPrev(targetId);
+          closeGal();
+          C.cbtFlash('Gambar berhasil disimpan ke Google Drive.');
+        } catch (err) {
+          if (erEl) {
+            erEl.textContent = (err && err.message) || 'Gagal mengunggah gambar ke Google Drive.';
+            erEl.classList.remove('hidden');
+          }
+        } finally {
+          if (uw) uw.classList.remove('opacity-60', 'pointer-events-none');
+          if (ut) ut.textContent = 'Upload Gambar Baru';
+        }
+      };
+
+      void loadGal();
+    }
+
+    slot.querySelectorAll('[data-open-drive-gallery]').forEach(function (btn) {
+      btn.onclick = function () {
+        openCbtDriveGallery(btn.dataset.openDriveGallery, btn.dataset.driveLabel || 'Gambar Soal');
+      };
+    });
+
     slot.querySelectorAll('[data-upload-target]').forEach(function (inp) {
       inp.onchange = async function (ev) {
         const file = ev.target.files && ev.target.files[0];
@@ -1433,19 +1661,29 @@ if ($selectedKode !== ''):
         const target = document.getElementById(targetId);
         const errWrap = document.getElementById(targetId + '_err');
         const errText = errWrap ? errWrap.querySelector('span') : null;
+        const lblWrap = inp.closest ? inp.closest('label') : null;
+        const lblTxt = lblWrap ? lblWrap.querySelector('.cbt-upload-lbl') : null;
+        const prevTxt = lblTxt ? lblTxt.textContent : '';
         if (errWrap) errWrap.classList.add('hidden');
+        if (lblWrap) lblWrap.classList.add('opacity-60', 'pointer-events-none');
+        if (lblTxt) lblTxt.textContent = 'Mengunggah...';
         try {
           if (targetId.indexOf('Gambar') !== -1) {
-            const okType = /^image\/(png|jpeg|jpg|webp|gif)$/i.test(file.type) || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
-            if (!okType) throw new Error('Format gambar harus PNG, JPG, WEBP, atau GIF.');
-            if (file.size > 4.5 * 1024 * 1024) throw new Error('Ukuran gambar maksimal 4,5 MB.');
+            const prefix = targetId === 'cbtFormGambar' ? 'cbt_soal' : 'cbt_opsi';
+            const item = await cbtUploadImageToDrive(file, prefix);
+            if (target && item.url) {
+              target.value = item.url;
+              syncImgPrev(targetId);
+            }
+            C.cbtFlash('Gambar berhasil disimpan ke Google Drive.');
+          } else {
+            const res = await C.uploadCbtMediaFile(file);
+            if (target && res.url) {
+              target.value = res.url;
+              syncImgPrev(targetId);
+            }
+            C.cbtFlash('Media berhasil diunggah.');
           }
-          const res = await C.uploadCbtMediaFile(file);
-          if (target && res.url) {
-            target.value = res.url;
-            syncImgPrev(targetId);
-          }
-          C.cbtFlash('Media berhasil diunggah.');
         } catch (err) {
           const msg = (err && err.message) || 'Gagal mengunggah media.';
           if (errWrap && errText) {
@@ -1455,6 +1693,9 @@ if ($selectedKode !== ''):
           } else {
             C.cbtFlash(msg, 'error');
           }
+        } finally {
+          if (lblWrap) lblWrap.classList.remove('opacity-60', 'pointer-events-none');
+          if (lblTxt) lblTxt.textContent = prevTxt;
         }
       };
     });

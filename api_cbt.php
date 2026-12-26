@@ -339,7 +339,8 @@ switch ($action) {
                         continue;
                     }
                     $txt = trim((string)($qFound['XJawab' . $num] ?? ''));
-                    $img = trim((string)($qFound['XGambarJawab' . $num] ?? ''));
+                    $rawOptImg = trim((string)($qFound['XGambarJawab' . $num] ?? ''));
+                    $img = $rawOptImg !== '' ? normalizeMediaUrl($rawOptImg) : '';
                     if ($txt !== '' || $img !== '') {
                         $options[] = ['letter' => $letter, 'num' => $num, 'text' => $txt, 'image' => $img];
                     }
@@ -357,9 +358,9 @@ switch ($action) {
                     'XNomerSoal' => $qFound['XNomerSoal'] ?? 1,
                     'XJenisSoal' => $qFound['XJenisSoal'] ?? 1,
                     'XTanya' => $qFound['XTanya'] ?? '',
-                    'XGambarTanya' => $qFound['XGambarTanya'] ?? '',
-                    'XAudioTanya' => $qFound['XAudioTanya'] ?? '',
-                    'XVideoTanya' => $qFound['XVideoTanya'] ?? '',
+                    'XGambarTanya' => !empty($qFound['XGambarTanya']) ? normalizeMediaUrl((string)$qFound['XGambarTanya']) : '',
+                    'XAudioTanya' => !empty($qFound['XAudioTanya']) ? normalizeMediaUrl((string)$qFound['XAudioTanya']) : '',
+                    'XVideoTanya' => !empty($qFound['XVideoTanya']) ? normalizeMediaUrl((string)$qFound['XVideoTanya']) : '',
                 ] : null,
                 'options' => $options,
             ];
@@ -782,15 +783,15 @@ switch ($action) {
         if ($kodeSoal === '' || $tanya === '') {
             cbtRespond(['error' => 'Paket soal dan teks pertanyaan wajib diisi.'], 400);
         }
-        $gambarTanya = trim((string)($body['XGambarTanya'] ?? ''));
-        $audioTanya = trim((string)($body['XAudioTanya'] ?? ''));
-        $videoTanya = trim((string)($body['XVideoTanya'] ?? ''));
+        $gambarTanya = normalizeMediaUrl((string)($body['XGambarTanya'] ?? ''));
+        $audioTanya = normalizeMediaUrl((string)($body['XAudioTanya'] ?? ''));
+        $videoTanya = normalizeMediaUrl((string)($body['XVideoTanya'] ?? ''));
         if (!cbtIsSafeMediaUrl($gambarTanya) || !cbtIsSafeMediaUrl($audioTanya) || !cbtIsSafeMediaUrl($videoTanya)) {
             cbtRespond(['error' => 'URL media tidak valid atau tidak aman.'], 400);
         }
         $imgOpts = [];
         for ($oi = 1; $oi <= 5; $oi++) {
-            $optImgVal = trim((string)($body['XGambarJawab' . $oi] ?? ''));
+            $optImgVal = normalizeMediaUrl((string)($body['XGambarJawab' . $oi] ?? ''));
             if (!cbtIsSafeMediaUrl($optImgVal)) {
                 cbtRespond(['error' => 'URL gambar pilihan jawaban tidak valid.'], 400);
             }
@@ -984,7 +985,7 @@ switch ($action) {
         $pgRem = $limitPgImp !== null ? max(0, $limitPgImp - $cntPgImp) : null;
         $esaiRem = $limitEsaiImp !== null ? max(0, $limitEsaiImp - $cntEsaiImp) : null;
         $sanitizeMedia = static function ($val): string {
-            $u = trim((string)$val);
+            $u = normalizeMediaUrl(trim((string)$val));
             return ($u !== '' && cbtIsSafeMediaUrl($u)) ? $u : '';
         };
         $insertedCount = 0;

@@ -199,11 +199,19 @@ export const CbtJadwalView: React.FC<CbtJadwalViewProps> = ({ db, onRefresh }) =
       const sedangUjian = durRows.filter((d) => d.status === 1).length;
       const selesaiUjian = durRows.filter((d) => d.status === 2).length;
       const totalQ = bank
-        ? bank.tampil_pg +
-          bank.tampil_kompleks +
-          bank.tampil_jodohkan +
-          bank.tampil_isian +
-          bank.tampil_esai
+        ? (() => {
+            const activeSoals = db.cbt_soal.filter(
+              (s) => s.bank_id === bank.id_bank && Number(s.tampilkan ?? 1) === 1
+            );
+            const pick = (avail: number, limit: number) => (limit > 0 ? Math.min(limit, avail) : avail);
+            return (
+              pick(activeSoals.filter((s) => s.jenis === 1).length, Number(bank.tampil_pg || 0)) +
+              pick(activeSoals.filter((s) => s.jenis === 2).length, Number(bank.tampil_kompleks || 0)) +
+              pick(activeSoals.filter((s) => s.jenis === 3).length, Number(bank.tampil_jodohkan || 0)) +
+              pick(activeSoals.filter((s) => s.jenis === 4).length, Number(bank.tampil_isian || 0)) +
+              pick(activeSoals.filter((s) => s.jenis === 5).length, Number(bank.tampil_esai || 0))
+            );
+          })()
         : 0;
 
       return {

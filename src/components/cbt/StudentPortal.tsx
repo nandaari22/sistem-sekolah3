@@ -151,7 +151,7 @@ function formatSeconds(sec: number): string {
 }
 
 function isPlayableMediaUrl(raw?: string): boolean {
-  const s = String(raw || '').trim();
+  const s = resolveMediaAssetUrl(raw);
   return /^(data:|blob:|https?:\/\/|\/)/i.test(s);
 }
 
@@ -1817,8 +1817,9 @@ export const StudentPortal: React.FC<Props> = ({
                         {currentItem.question.XGambarTanya && (
                           isPlayableMediaUrl(currentItem.question.XGambarTanya) && !mediaLoadFailed[`img-${currentItem.question.Urut}`] ? (
                             <img
-                              src={currentItem.question.XGambarTanya}
+                              src={resolveMediaAssetUrl(currentItem.question.XGambarTanya)}
                               alt="Gambar Soal"
+                              referrerPolicy="no-referrer"
                               onError={() => setMediaLoadFailed((m) => ({ ...m, [`img-${currentItem.question?.Urut}`]: true }))}
                               className="max-h-72 rounded-xl border border-slate-200 object-contain"
                             />
@@ -1896,7 +1897,7 @@ export const StudentPortal: React.FC<Props> = ({
                                   (isPlayableMediaUrl(opt.image) &&
                                   !mediaLoadFailed[`opt-${currentItem.question?.Urut}-${opt.letter}`] ? (
                                     <img
-                                      src={opt.image}
+                                      src={resolveMediaAssetUrl(opt.image)}
                                       alt={`Gambar Opsi ${opt.letter}`}
                                       referrerPolicy="no-referrer"
                                       onError={() =>

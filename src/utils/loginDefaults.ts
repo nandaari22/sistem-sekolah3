@@ -50,9 +50,6 @@ export function normalizeLoginSettings(
 export function resolveMediaAssetUrl(raw?: string | null): string {
   const trimmed = String(raw || '').trim();
   if (!trimmed) return '';
-  if (/^(data:|blob:|https?:\/\/)/i.test(trimmed)) {
-    return trimmed;
-  }
   const phpDriveMatch = trimmed.match(/(?:^|\/)api\.php\?[^#]*action=media_drive_file&id=([A-Za-z0-9_-]{10,120})/i);
   if (phpDriveMatch && phpDriveMatch[1]) {
     return `/api/media-library/drive/${phpDriveMatch[1]}`;
@@ -60,6 +57,15 @@ export function resolveMediaAssetUrl(raw?: string | null): string {
   if (/^\/?(?:sekolahku\/)?api\/media-library\/drive\/([A-Za-z0-9_-]{10,120})$/i.test(trimmed)) {
     const id = trimmed.split('/').pop() || '';
     return `/api/media-library/drive/${id}`;
+  }
+  const googleDriveLinkMatch = trimmed.match(
+    /^https?:\/\/(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=|thumbnail\?(?:[^#]*&)?id=)|lh3\.googleusercontent\.com\/d\/)([A-Za-z0-9_-]{10,120})/i
+  );
+  if (googleDriveLinkMatch && googleDriveLinkMatch[1]) {
+    return `/api/media-library/drive/${googleDriveLinkMatch[1]}`;
+  }
+  if (/^(data:|blob:|https?:\/\/)/i.test(trimmed)) {
+    return trimmed;
   }
   if (trimmed.startsWith('/sekolahku/assets/images/')) {
     return `./assets/images/${trimmed.slice('/sekolahku/assets/images/'.length)}`;

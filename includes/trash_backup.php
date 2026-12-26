@@ -5976,14 +5976,20 @@ function sksdServeDriveMediaFile(string $rawId): void
         }
     }
 
-    $pubUrl = 'https://lh3.googleusercontent.com/d/' . rawurlencode($fileId) . '=w1600';
-    $pubRes = sksdHttpRequestDrive($pubUrl, 'GET', null, 15);
-    $pubBody = (string)($pubRes['body'] ?? '');
-    if ($pubRes['ok'] && $pubBody !== '') {
-        $info = @getimagesizefromstring($pubBody);
-        if (is_array($info) && !empty($info['mime']) && str_starts_with((string)$info['mime'], 'image/')) {
-            sksdWriteDriveCache($fileId, (string)$info['mime'], $pubBody);
-            $sendBytes((string)$info['mime'], $pubBody);
+    $fallbackUrls = [
+        'https://lh3.googleusercontent.com/d/' . rawurlencode($fileId) . '=w1600',
+        'https://drive.google.com/thumbnail?id=' . rawurlencode($fileId) . '&sz=w1600',
+        'https://drive.google.com/uc?export=download&id=' . rawurlencode($fileId),
+    ];
+    foreach ($fallbackUrls as $pubUrl) {
+        $pubRes = sksdHttpRequestDrive($pubUrl, 'GET', null, 15);
+        $pubBody = (string)($pubRes['body'] ?? '');
+        if ($pubRes['ok'] && $pubBody !== '') {
+            $info = @getimagesizefromstring($pubBody);
+            if (is_array($info) && !empty($info['mime']) && str_starts_with((string)$info['mime'], 'image/')) {
+                sksdWriteDriveCache($fileId, (string)$info['mime'], $pubBody);
+                $sendBytes((string)$info['mime'], $pubBody);
+            }
         }
     }
 
